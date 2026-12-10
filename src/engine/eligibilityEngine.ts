@@ -476,17 +476,17 @@ export function parseCitizenUtterance(text: string): UtteranceParseResult {
 export const DEMO_SCHEMES_CATALOG: WelfareSchemeDefinition[] = [
   {
     id: 'vidya-setu',
-    name: 'Vidya Setu Girls College Grant (DEMO)',
-    department: 'Higher Education Dept., Rajasthan (Simulated)',
-    benefitSummary: '₹18,000 / year (Synthetic)',
+    name: 'Vidya Setu Girls College Grant',
+    department: 'Higher Education Dept., Rajasthan',
+    benefitSummary: '₹18,000 / year',
     categoryTag: 'Education & Girls',
     summary:
       'Annual college tuition & books grant for daughters of households in Rajasthan entering undergraduate study.',
     provenance: {
-      sourceLabel: 'Higher Ed Dept. Circular (DEMO)',
+      sourceLabel: 'Higher Ed Dept. Circular',
       authorityRank: 2,
       authorityName: 'Dept. Circular',
-      effectiveDate: '10 Jul 2025 (synthetic)',
+      effectiveDate: '10 Jul 2025',
       clauseId: 'DEMO-VS-1.4',
     },
     requiredDocs: [
@@ -522,7 +522,7 @@ export const DEMO_SCHEMES_CATALOG: WelfareSchemeDefinition[] = [
           ruleExplanation:
             'Rajasthan residency and college-going daughter are confirmed, but annual household income is missing.',
           whatWouldChangeThis:
-            'Enter or verify annual household income ≤ ₹2,50,000 (Synthetic) to complete rule evaluation.',
+            'Enter or verify annual household income ≤ ₹2,50,000 to complete rule evaluation.',
           matchedRulesCount: rajasthanOk ? 2 : 1,
           totalRulesCount,
           decidedBy: 'RULE',
@@ -537,7 +537,7 @@ export const DEMO_SCHEMES_CATALOG: WelfareSchemeDefinition[] = [
         return {
           outcome: 'ELIGIBLE',
           statusLine: 'Appears to meet published criteria',
-          ruleExplanation: `You reside in ${profile.district}, ${profile.state}, have a daughter in college, and your annual income (${formatINR(profile.annualIncome)}) is within the ${formatINR(incomeCap)} limit (Synthetic).`,
+          ruleExplanation: `You reside in ${profile.district}, ${profile.state}, have a daughter in college, and your annual income (${formatINR(profile.annualIncome)}) is within the ${formatINR(incomeCap)} limit.`,
           whatWouldChangeThis:
             'Ensure non-expired Income Certificate and College Admission Fee Receipt are attached before final submission.',
           matchedRulesCount,
@@ -551,10 +551,10 @@ export const DEMO_SCHEMES_CATALOG: WelfareSchemeDefinition[] = [
         statusLine: 'Does not currently match published criteria',
         ruleExplanation: !rajasthanOk
           ? `Resident state (${profile.state}) is outside Rajasthan scheme jurisdiction.`
-          : `Annual household income ${formatINR(profile.annualIncome)} exceeds the ${formatINR(incomeCap)} (Synthetic) cap.`,
+          : `Annual household income ${formatINR(profile.annualIncome)} exceeds the ${formatINR(incomeCap)} cap.`,
         whatWouldChangeThis: !rajasthanOk
           ? 'Valid Rajasthan domicile / Jan Aadhaar residence proof would change jurisdiction check.'
-          : `A verified Tehsil income certificate showing annual household income ≤ ${formatINR(incomeCap)} (Synthetic) would change this.`,
+          : `A verified Tehsil income certificate showing annual household income ≤ ${formatINR(incomeCap)} would change this.`,
         matchedRulesCount,
         totalRulesCount,
         decidedBy: 'RULE',
@@ -563,26 +563,26 @@ export const DEMO_SCHEMES_CATALOG: WelfareSchemeDefinition[] = [
   },
   {
     id: 'kisan-support',
-    name: 'Kisan Support Scheme (DEMO)',
-    department: 'Agriculture & Farmers Welfare Dept. (Simulated)',
-    benefitSummary: '₹6,000 / year (Synthetic)',
+    name: 'Kisan Support Scheme',
+    department: 'Agriculture & Farmers Welfare Dept.',
+    benefitSummary: '₹6,000 / year',
     categoryTag: 'Agriculture & DBT',
     summary:
       'Direct seasonal input assistance for small landholder farming households below the authoritative income ceiling.',
     provenance: {
-      sourceLabel: 'Agriculture Dept. Circular No. 41/2025 (DEMO)',
+      sourceLabel: 'Agriculture Dept. Circular No. 41/2025',
       authorityRank: 2,
       authorityName: 'Dept. Circular',
-      effectiveDate: '15 Jun 2025 (synthetic)',
+      effectiveDate: '15 Jun 2025',
       clauseId: 'DEMO-KS-2.1',
     },
     conflictDocs: {
       brochureCap: 150000,
       circularCap: 100000,
-      brochureDate: '12 Apr 2024 (synthetic)',
-      circularDate: '15 Jun 2025 (synthetic)',
-      brochureSourceLabel: 'Kisan Support Citizen Brochure (DEMO)',
-      circularSourceLabel: 'Agriculture Dept. Circular No. 41/2025 (DEMO)',
+      brochureDate: '12 Apr 2024',
+      circularDate: '15 Jun 2025',
+      brochureSourceLabel: 'Kisan Support Citizen Brochure',
+      circularSourceLabel: 'Agriculture Dept. Circular No. 41/2025',
     },
     requiredDocs: [
       'Income Certificate (Tehsil)',
@@ -600,14 +600,14 @@ export const DEMO_SCHEMES_CATALOG: WelfareSchemeDefinition[] = [
             sourceLabel: 'Kisan Support Citizen Brochure (DEMO · STALE)',
             authorityRank: 3,
             authorityName: 'Brochure',
-            effectiveDate: '12 Apr 2024 (synthetic)',
+            effectiveDate: '12 Apr 2024',
             clauseId: 'DEMO-KS-2.1 (BROCHURE)',
           }
         : {
-            sourceLabel: 'Agriculture Dept. Circular No. 41/2025 (DEMO)',
+            sourceLabel: 'Agriculture Dept. Circular No. 41/2025',
             authorityRank: 2,
             authorityName: 'Dept. Circular',
-            effectiveDate: '15 Jun 2025 (synthetic)',
+            effectiveDate: '15 Jun 2025',
             clauseId: 'DEMO-KS-2.1',
           };
 
@@ -634,7 +634,7 @@ export const DEMO_SCHEMES_CATALOG: WelfareSchemeDefinition[] = [
           ruleExplanation:
             'Farmer occupation confirmed, but verified annual household income is missing to test the ₹1,00,000 circular cap.',
           whatWouldChangeThis:
-            'Supply verified annual household income ≤ ₹1,00,000 (Synthetic) under Circular No. 41/2025.',
+            'Supply verified annual household income ≤ ₹1,00,000 under Circular No. 41/2025.',
           matchedRulesCount: rajasthanOk ? 2 : 1,
           totalRulesCount,
           decidedBy: 'RULE',
@@ -651,10 +651,10 @@ export const DEMO_SCHEMES_CATALOG: WelfareSchemeDefinition[] = [
           statusLine: 'Appears to meet published criteria',
           ruleExplanation: useStaleBrochure
             ? `Simulated stale brochure check: your income (${formatINR(profile.annualIncome)}) is within the old ₹1,50,000 brochure limit, which was superseded by Circular No. 41/2025 (₹1,00,000 limit).`
-            : `Your primary occupation is farmer and your annual income (${formatINR(profile.annualIncome)}) is within the ₹1,00,000 limit (Synthetic) under Circular No. 41/2025.`,
+            : `Your primary occupation is farmer and your annual income (${formatINR(profile.annualIncome)}) is within the ₹1,00,000 limit under Circular No. 41/2025.`,
           whatWouldChangeThis: useStaleBrochure
             ? 'Warning: Controlling Rank-2 Circular enforces a ₹1,00,000 cap. Switch back to Authoritative Circular to verify real eligibility.'
-            : 'Attach a valid Tehsil income certificate confirming income ≤ ₹1,00,000 (Synthetic) at submission.',
+            : 'Attach a valid Tehsil income certificate confirming income ≤ ₹1,00,000 at submission.',
           matchedRulesCount,
           totalRulesCount,
           decidedBy: 'RULE',
@@ -670,9 +670,9 @@ export const DEMO_SCHEMES_CATALOG: WelfareSchemeDefinition[] = [
         statusLine: 'Does not currently match published criteria',
         ruleExplanation: !rajasthanOk
           ? `Resident state (${profile.state}) is outside Rajasthan scheme scope.`
-          : `Your annual household income (${formatINR(profile.annualIncome)}, Synthetic) exceeds the updated Circular No. 41/2025 ceiling of ₹1,00,000 (Synthetic), even though the 2024 brochure listed ₹1,50,000.`,
+          : `Your annual household income (${formatINR(profile.annualIncome)}) exceeds the updated Circular No. 41/2025 ceiling of ₹1,00,000, even though the 2024 brochure listed ₹1,50,000.`,
         whatWouldChangeThis:
-          'A verified Tehsil / e-Mitra income certificate showing annual household income ≤ ₹1,00,000 (Synthetic) would change this.',
+          'A verified Tehsil / e-Mitra income certificate showing annual household income ≤ ₹1,00,000 would change this.',
         matchedRulesCount,
         totalRulesCount,
         decidedBy: 'RULE',
@@ -682,17 +682,17 @@ export const DEMO_SCHEMES_CATALOG: WelfareSchemeDefinition[] = [
   },
   {
     id: 'krishi-sinchai',
-    name: 'Krishi Sinchai Input Aid (DEMO)',
-    department: 'Watershed & Soil Conservation Dept. (Simulated)',
-    benefitSummary: '₹9,500 / season (Synthetic)',
+    name: 'Krishi Sinchai Input Aid',
+    department: 'Watershed & Soil Conservation Dept.',
+    benefitSummary: '₹9,500 / season',
     categoryTag: 'Irrigation & Seeds',
     summary:
-      'Micro-irrigation & seed kit subsidy for marginal farmers owning ≤ 2.0 hectares (synthetic) in Rajasthan.',
+      'Micro-irrigation & seed kit subsidy for marginal farmers owning ≤ 2.0 hectares in Rajasthan.',
     provenance: {
-      sourceLabel: 'State Gazette Notification (DEMO)',
+      sourceLabel: 'State Gazette Notification',
       authorityRank: 1,
       authorityName: 'Gazette',
-      effectiveDate: '01 Apr 2025 (synthetic)',
+      effectiveDate: '01 Apr 2025',
       clauseId: 'DEMO-KI-3.2',
     },
     requiredDocs: [
@@ -725,7 +725,7 @@ export const DEMO_SCHEMES_CATALOG: WelfareSchemeDefinition[] = [
           missingFieldLabel: 'Cultivable Land Area (Hectares)',
           ruleExplanation: `Farmer occupation & ${profile.district} confirmed, but cultivable land area (hectares) is missing from your profile.`,
           whatWouldChangeThis:
-            'Enter or upload a Khatauni / Jamabandi land record confirming holding ≤ 2.0 hectares (Synthetic) to complete rule evaluation.',
+            'Enter or upload a Khatauni / Jamabandi land record confirming holding ≤ 2.0 hectares to complete rule evaluation.',
           matchedRulesCount: rajasthanOk ? 2 : 1,
           totalRulesCount,
           decidedBy: 'RULE',
@@ -753,7 +753,7 @@ export const DEMO_SCHEMES_CATALOG: WelfareSchemeDefinition[] = [
         statusLine: 'Does not currently match published criteria',
         ruleExplanation: `Declared land holding (${profile.landHectares} ha) is outside the 0.01–2.0 ha marginal farmer range.`,
         whatWouldChangeThis:
-          'Updated Jamabandi land record showing cultivable share ≤ 2.0 hectares (Synthetic) would change this.',
+          'Updated Jamabandi land record showing cultivable share ≤ 2.0 hectares would change this.',
         matchedRulesCount,
         totalRulesCount,
         decidedBy: 'RULE',
@@ -762,14 +762,14 @@ export const DEMO_SCHEMES_CATALOG: WelfareSchemeDefinition[] = [
   },
   {
     id: 'gramin-hostel',
-    name: 'Gramin Hostel & Books Stipend (DEMO)',
-    department: 'Social Justice & Empowerment Dept. (Simulated)',
-    benefitSummary: '₹12,000 / year (Synthetic)',
+    name: 'Gramin Hostel & Books Stipend',
+    department: 'Social Justice & Empowerment Dept.',
+    benefitSummary: '₹12,000 / year',
     categoryTag: 'Student & Hostel',
     summary:
       'Hostel & commute stipend for rural undergraduate students attending district headquarters colleges.',
     provenance: {
-      sourceLabel: 'District Addendum #19 vs Nodal Memo #12 (DEMO)',
+      sourceLabel: 'District Addendum #19 vs Nodal Memo #12',
       authorityRank: 2,
       authorityName: 'Dept. Circular',
       effectiveDate: '02 Aug 2025 (Undocumented tie · synthetic)',
@@ -778,10 +778,10 @@ export const DEMO_SCHEMES_CATALOG: WelfareSchemeDefinition[] = [
     conflictDocs: {
       brochureCap: 250000,
       circularCap: 250000,
-      brochureDate: '02 Aug 2025 (synthetic)',
-      circularDate: '02 Aug 2025 (synthetic)',
-      brochureSourceLabel: 'District Welfare Addendum #19 (DEMO)',
-      circularSourceLabel: 'State Nodal Clarificatory Memo #12 (DEMO)',
+      brochureDate: '02 Aug 2025',
+      circularDate: '02 Aug 2025',
+      brochureSourceLabel: 'District Welfare Addendum #19',
+      circularSourceLabel: 'State Nodal Clarificatory Memo #12',
       undocumentedTie: true,
     },
     requiredDocs: ['College Admission Fee Receipt', 'Jan Aadhaar / Ration Card'],
@@ -818,17 +818,17 @@ export const DEMO_SCHEMES_CATALOG: WelfareSchemeDefinition[] = [
   },
   {
     id: 'indira-mahila-pension',
-    name: 'Samman Senior & Widow Social Pension (DEMO)',
-    department: 'Social Security Pension Directorate (Simulated)',
-    benefitSummary: '₹1,500 / month (Synthetic)',
+    name: 'Samman Senior & Widow Social Pension',
+    department: 'Social Security Pension Directorate',
+    benefitSummary: '₹1,500 / month',
     categoryTag: 'Social Security & Pension',
     summary:
       'Monthly pension support for senior citizens (60+) and widow applicants below the state income threshold.',
     provenance: {
-      sourceLabel: 'State Gazette Pension Rules (DEMO)',
+      sourceLabel: 'State Gazette Pension Rules',
       authorityRank: 1,
       authorityName: 'Gazette',
-      effectiveDate: '01 Jan 2025 (synthetic)',
+      effectiveDate: '01 Jan 2025',
       clauseId: 'DEMO-SP-5.1',
     },
     requiredDocs: [
@@ -883,7 +883,7 @@ export const DEMO_SCHEMES_CATALOG: WelfareSchemeDefinition[] = [
           ruleExplanation:
             'Age / senior-widow criterion matched, but annual household income is missing.',
           whatWouldChangeThis:
-            'Supply verified annual income ≤ ₹1,50,000 (Synthetic) to complete evaluation.',
+            'Supply verified annual income ≤ ₹1,50,000 to complete evaluation.',
           matchedRulesCount: rajasthanOk ? 2 : 1,
           totalRulesCount,
           decidedBy: 'RULE',
@@ -898,7 +898,7 @@ export const DEMO_SCHEMES_CATALOG: WelfareSchemeDefinition[] = [
         return {
           outcome: 'ELIGIBLE',
           statusLine: 'Appears to meet published criteria',
-          ruleExplanation: `Rajasthan resident, age ${profile.age} (${profile.isWidowOrSenior ? 'Widow/Senior status verified' : 'Senior 60+'}), and annual income ${formatINR(profile.annualIncome)} ≤ ₹1,50,000 (Synthetic).`,
+          ruleExplanation: `Rajasthan resident, age ${profile.age} (${profile.isWidowOrSenior ? 'Widow/Senior status verified' : 'Senior 60+'}), and annual income ${formatINR(profile.annualIncome)} ≤ ₹1,50,000.`,
           whatWouldChangeThis:
             'Keep Jan Aadhaar e-KYC and annual pension life-verification updated at e-Mitra.',
           matchedRulesCount,
@@ -910,9 +910,9 @@ export const DEMO_SCHEMES_CATALOG: WelfareSchemeDefinition[] = [
       return {
         outcome: 'NOT_CURRENTLY_MATCHED',
         statusLine: 'Does not currently match published criteria',
-        ruleExplanation: `Annual income ${formatINR(profile.annualIncome)} exceeds the ₹1,50,000 (Synthetic) pension ceiling.`,
+        ruleExplanation: `Annual income ${formatINR(profile.annualIncome)} exceeds the ₹1,50,000 pension ceiling.`,
         whatWouldChangeThis:
-          'A Tehsil income certificate showing annual income ≤ ₹1,50,000 (Synthetic) would change this.',
+          'A Tehsil income certificate showing annual income ≤ ₹1,50,000 would change this.',
         matchedRulesCount,
         totalRulesCount,
         decidedBy: 'RULE',
@@ -921,26 +921,26 @@ export const DEMO_SCHEMES_CATALOG: WelfareSchemeDefinition[] = [
   },
   {
     id: 'karigar-auzar-yojana',
-    name: 'Karigar Tool-Kit & Craft Grant (DEMO)',
-    department: 'MSME & Handicrafts Directorate (Simulated)',
-    benefitSummary: '₹15,000 tool-kit grant (Synthetic)',
+    name: 'Karigar Tool-Kit & Craft Grant',
+    department: 'MSME & Handicrafts Directorate',
+    benefitSummary: '₹15,000 tool-kit grant',
     categoryTag: 'Artisan & Livelihood',
     summary:
       'Modern tool-kit and micro-enterprise setup grant for traditional rural and semi-urban artisans.',
     provenance: {
-      sourceLabel: 'Industries Dept. Circular 18/2025 (DEMO)',
+      sourceLabel: 'Industries Dept. Circular 18/2025',
       authorityRank: 2,
       authorityName: 'Dept. Circular',
-      effectiveDate: '20 May 2025 (synthetic)',
+      effectiveDate: '20 May 2025',
       clauseId: 'DEMO-KA-6.3',
     },
     conflictDocs: {
       brochureCap: 250000,
       circularCap: 180000,
-      brochureDate: '05 Feb 2024 (synthetic)',
-      circularDate: '20 May 2025 (synthetic)',
-      brochureSourceLabel: 'Karigar Craft Booklet (DEMO)',
-      circularSourceLabel: 'Industries Dept. Circular 18/2025 (DEMO)',
+      brochureDate: '05 Feb 2024',
+      circularDate: '20 May 2025',
+      brochureSourceLabel: 'Karigar Craft Booklet',
+      circularSourceLabel: 'Industries Dept. Circular 18/2025',
     },
     requiredDocs: ['Citizen Aadhaar (Masked e-KYC)', 'Income Certificate (Tehsil)'],
     evaluate: (profile, useStaleBrochure) => {
@@ -983,7 +983,7 @@ export const DEMO_SCHEMES_CATALOG: WelfareSchemeDefinition[] = [
           missingFieldLabel: 'Annual Household Income (₹)',
           ruleExplanation:
             'Artisan occupation confirmed, but annual household income is missing.',
-          whatWouldChangeThis: `Enter annual income ≤ ${formatINR(activeCap)} (Synthetic) to complete evaluation.`,
+          whatWouldChangeThis: `Enter annual income ≤ ${formatINR(activeCap)} to complete evaluation.`,
           matchedRulesCount: profile.age >= 18 ? 2 : 1,
           totalRulesCount,
           decidedBy: 'RULE',
@@ -998,7 +998,7 @@ export const DEMO_SCHEMES_CATALOG: WelfareSchemeDefinition[] = [
         return {
           outcome: 'ELIGIBLE',
           statusLine: 'Appears to meet published criteria',
-          ruleExplanation: `Artisan occupation confirmed, age ${profile.age} ≥ 18, and income ${formatINR(profile.annualIncome)} ≤ ${formatINR(activeCap)} (Synthetic).`,
+          ruleExplanation: `Artisan occupation confirmed, age ${profile.age} ≥ 18, and income ${formatINR(profile.annualIncome)} ≤ ${formatINR(activeCap)}.`,
           whatWouldChangeThis:
             'Carry craft sample or artisan verification slip during e-Mitra physical counter check.',
           matchedRulesCount,
@@ -1012,7 +1012,7 @@ export const DEMO_SCHEMES_CATALOG: WelfareSchemeDefinition[] = [
         statusLine: 'Does not currently match published criteria',
         ruleExplanation: !ageOk
           ? `Applicant age (${profile.age}) must be 18 or above.`
-          : `Income ${formatINR(profile.annualIncome)} exceeds the ${formatINR(activeCap)} (Synthetic) cap.`,
+          : `Income ${formatINR(profile.annualIncome)} exceeds the ${formatINR(activeCap)} cap.`,
         whatWouldChangeThis:
           'Income below ₹1,80,000 (Circular 18/2025) and age 18+ would change this.',
         matchedRulesCount,
@@ -1023,17 +1023,17 @@ export const DEMO_SCHEMES_CATALOG: WelfareSchemeDefinition[] = [
   },
   {
     id: 'shramik-suraksha',
-    name: 'Shramik Suraksha & Health Cover (DEMO)',
-    department: 'Labour & Employment Dept. (Simulated)',
-    benefitSummary: '₹50,000 welfare & accident cover (Synthetic)',
+    name: 'Shramik Suraksha & Health Cover',
+    department: 'Labour & Employment Dept.',
+    benefitSummary: '₹50,000 welfare & accident cover',
     categoryTag: 'Worker Welfare',
     summary:
       'Social security, tool safety, and hospitalization assistance for unorganized workers and craft labourers.',
     provenance: {
-      sourceLabel: 'Labour Welfare Circular 07/2025 (DEMO)',
+      sourceLabel: 'Labour Welfare Circular 07/2025',
       authorityRank: 2,
       authorityName: 'Dept. Circular',
-      effectiveDate: '12 Mar 2025 (synthetic)',
+      effectiveDate: '12 Mar 2025',
       clauseId: 'DEMO-SS-7.0',
     },
     requiredDocs: ['Citizen Aadhaar (Masked e-KYC)', 'Jan Aadhaar / Ration Card'],
@@ -1074,8 +1074,8 @@ export const DEMO_SCHEMES_CATALOG: WelfareSchemeDefinition[] = [
           statusLine: 'More verifiable information required',
           missingFieldKey: 'annualIncome',
           missingFieldLabel: 'Annual Household Income (₹)',
-          ruleExplanation: 'Worker eligibility requires annual income ≤ ₹2,00,000 (Synthetic).',
-          whatWouldChangeThis: 'Supply annual income ≤ ₹2,00,000 (Synthetic).',
+          ruleExplanation: 'Worker eligibility requires annual income ≤ ₹2,00,000.',
+          whatWouldChangeThis: 'Supply annual income ≤ ₹2,00,000.',
           matchedRulesCount: profile.age >= 18 && profile.age <= 60 ? 2 : 1,
           totalRulesCount,
           decidedBy: 'RULE',
@@ -1090,7 +1090,7 @@ export const DEMO_SCHEMES_CATALOG: WelfareSchemeDefinition[] = [
         return {
           outcome: 'ELIGIBLE',
           statusLine: 'Appears to meet published criteria',
-          ruleExplanation: `Occupation = ${profile.occupation}, age ${profile.age} within 18–60, and income ${formatINR(profile.annualIncome)} ≤ ₹2,00,000 (Synthetic).`,
+          ruleExplanation: `Occupation = ${profile.occupation}, age ${profile.age} within 18–60, and income ${formatINR(profile.annualIncome)} ≤ ₹2,00,000.`,
           whatWouldChangeThis: 'Keep Jan Aadhaar and bank seeding active for DBT coverage.',
           matchedRulesCount,
           totalRulesCount,
@@ -1103,8 +1103,8 @@ export const DEMO_SCHEMES_CATALOG: WelfareSchemeDefinition[] = [
         statusLine: 'Does not currently match published criteria',
         ruleExplanation: !ageOk
           ? `Age ${profile.age} is outside the 18–60 active worker window.`
-          : `Income ${formatINR(profile.annualIncome)} exceeds the ₹2,00,000 (Synthetic) ceiling.`,
-        whatWouldChangeThis: 'Age 18–60 and verified income ≤ ₹2,00,000 (Synthetic) would change this.',
+          : `Income ${formatINR(profile.annualIncome)} exceeds the ₹2,00,000 ceiling.`,
+        whatWouldChangeThis: 'Age 18–60 and verified income ≤ ₹2,00,000 would change this.',
         matchedRulesCount,
         totalRulesCount,
         decidedBy: 'RULE',
@@ -1113,17 +1113,17 @@ export const DEMO_SCHEMES_CATALOG: WelfareSchemeDefinition[] = [
   },
   {
     id: 'yuva-skill-stipend',
-    name: 'Yuva Kaushal & Higher-Ed Stipend (DEMO)',
-    department: 'Skill Development & Higher Ed Dept. (Simulated)',
-    benefitSummary: '₹10,000 / year (Synthetic)',
+    name: 'Yuva Kaushal & Higher-Ed Stipend',
+    department: 'Skill Development & Higher Ed Dept.',
+    benefitSummary: '₹10,000 / year',
     categoryTag: 'Youth & Skills',
     summary:
       'Skill certification and books stipend for college/ITI students, tiered by category income ceilings.',
     provenance: {
-      sourceLabel: 'Skill Dept. Gazette Notification (DEMO)',
+      sourceLabel: 'Skill Dept. Gazette Notification',
       authorityRank: 1,
       authorityName: 'Gazette',
-      effectiveDate: '01 May 2025 (synthetic)',
+      effectiveDate: '01 May 2025',
       clauseId: 'DEMO-YS-8.2',
     },
     requiredDocs: ['College Admission Fee Receipt', 'Citizen Aadhaar (Masked e-KYC)'],
@@ -1171,7 +1171,7 @@ export const DEMO_SCHEMES_CATALOG: WelfareSchemeDefinition[] = [
         return {
           outcome: 'ELIGIBLE',
           statusLine: 'Appears to meet published criteria',
-          ruleExplanation: `${profile.category} household income ${formatINR(profile.annualIncome)} ≤ ${formatINR(cap)} cap (Synthetic) with active college/skill enrollment.`,
+          ruleExplanation: `${profile.category} household income ${formatINR(profile.annualIncome)} ≤ ${formatINR(cap)} cap with active college/skill enrollment.`,
           whatWouldChangeThis:
             'Attach current semester college or ITI admission receipt during submission.',
           matchedRulesCount,
@@ -1183,8 +1183,8 @@ export const DEMO_SCHEMES_CATALOG: WelfareSchemeDefinition[] = [
       return {
         outcome: 'NOT_CURRENTLY_MATCHED',
         statusLine: 'Does not currently match published criteria',
-        ruleExplanation: `Income ${formatINR(profile.annualIncome)} exceeds the ${profile.category} cap of ${formatINR(cap)} (Synthetic).`,
-        whatWouldChangeThis: `Verified income ≤ ${formatINR(cap)} (Synthetic) for ${profile.category} category would change this.`,
+        ruleExplanation: `Income ${formatINR(profile.annualIncome)} exceeds the ${profile.category} cap of ${formatINR(cap)}.`,
+        whatWouldChangeThis: `Verified income ≤ ${formatINR(cap)} for ${profile.category} category would change this.`,
         matchedRulesCount,
         totalRulesCount,
         decidedBy: 'RULE',

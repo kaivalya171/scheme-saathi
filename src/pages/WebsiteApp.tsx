@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowRight,
@@ -11,9 +10,7 @@ import {
   FileCheck2,
   FileWarning,
   FolderCheck,
-  RotateCcw,
   Search,
-  ShieldCheck,
   UserCog,
   Volume2,
   VolumeX,
@@ -58,7 +55,6 @@ const WebsiteShell: React.FC = () => {
     unreadNotificationCount,
     markNotificationRead,
     markAllNotificationsRead,
-    resetWebsiteData,
   } = useWebsite();
 
   useEffect(() => {
@@ -131,25 +127,6 @@ const WebsiteShell: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-canvas text-ink font-sans overflow-x-hidden">
-      {/* Subtle 28px Top Integrity Bar */}
-      <div className="w-full h-7 bg-primary-dark text-cyan-100 px-3 sm:px-6 flex items-center justify-between text-[10.5px] sm:text-[11px] font-mono print:hidden">
-        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 truncate">
-          <ShieldCheck className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-          <span className="truncate">
-            Simulated Public-Service Portal · Demo Scheme Rules (DEMO) · Local Browser Persistence
-          </span>
-        </div>
-        <button
-          type="button"
-          onClick={resetWebsiteData}
-          className="hidden sm:inline-flex items-center gap-1 text-[10.5px] text-cyan-200 hover:text-white transition-colors shrink-0 ml-2"
-          title="Reset locally persisted demo data"
-        >
-          <RotateCcw className="w-3 h-3" />
-          <span>Reset Demo</span>
-        </button>
-      </div>
-
       {/* Sticky White Civic Navbar (Single-row clean on 375px-390px mobile) */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-border shadow-sm print:hidden">
         <div className="max-w-[1440px] mx-auto px-3 sm:px-6 py-2 sm:py-2.5 flex items-center justify-between gap-2">
@@ -159,16 +136,26 @@ const WebsiteShell: React.FC = () => {
             onClick={() => navigateTab('finder')}
             className="flex items-center gap-2 sm:gap-2.5 text-left group min-w-0 shrink-0"
           >
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-primary text-white font-display font-extrabold text-xs sm:text-sm flex items-center justify-center shadow-sm group-hover:bg-primary-dark transition-colors shrink-0">
-              यS
-            </div>
+            <svg
+              width="34"
+              height="34"
+              viewBox="0 0 36 36"
+              fill="none"
+              aria-hidden="true"
+              className="shrink-0"
+            >
+              <circle cx="18" cy="18" r="17" fill="#0D5265" />
+              <circle cx="18" cy="18" r="11" stroke="#F6F2EA" strokeWidth="1.5" strokeOpacity="0.45" />
+              <circle cx="18" cy="18" r="4.5" fill="#D96B08" />
+              <path d="M18 4V9M18 27V32M4 18H9M27 18H32" stroke="#F6F2EA" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="font-display font-extrabold text-sm sm:text-lg text-ink leading-none whitespace-nowrap">
                   Scheme Saathi
                 </span>
                 <span className="hidden 2xl:inline font-display font-bold text-sm text-primary leading-none whitespace-nowrap">
-                  (योजना साथी)
+                  योजना साथी
                 </span>
               </div>
               <p className="hidden sm:block text-[11px] text-ink-muted mt-0.5 whitespace-nowrap">
@@ -367,7 +354,7 @@ const WebsiteShell: React.FC = () => {
       </header>
 
       {/* Main Content Workspace */}
-      <main className="mobile-safe-main flex-1 w-full max-w-[1320px] mx-auto px-3 sm:px-6 py-4 sm:py-8 min-w-0">
+      <main className="mobile-safe-main flex-1 w-full max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-6 min-w-0">
         {activeTab === 'finder' && (
           <SchemeFinderPage
             onGoToApplications={() => navigateTab('applications')}
@@ -388,42 +375,15 @@ const WebsiteShell: React.FC = () => {
         {activeTab === 'operator' && <OperatorPortalPage />}
       </main>
 
-      {/* Civic Footer */}
+      {/* Clean Civic Footer */}
       <footer className="border-t border-border bg-white/85 mt-6 md:mt-8 mb-16 md:mb-0 print:hidden">
-        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 py-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-ink-muted">
-          <div className="space-y-1 max-w-2xl">
-            <div className="font-display font-bold text-ink">
-              Scheme Saathi (योजना साथी): Simulated Citizen Welfare &amp; e-Mitra Portal
-            </div>
-            <p className="leading-relaxed">
-              Civic Disclaimer: This web application runs simulated, synthetic scheme rules (DEMO) and masked demo citizen profiles in your browser. It is not connected to live Aadhaar, DigiLocker, or Government of Rajasthan portals and never promises benefit approval.
-            </p>
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-ink-muted">
+          <div className="font-display font-bold text-ink">
+            Scheme Saathi (योजना साथी) · Citizen Welfare &amp; e-Mitra Portal
           </div>
-
-          <div className="flex flex-wrap items-center gap-3 shrink-0 font-medium">
-            <button
-              type="button"
-              onClick={resetWebsiteData}
-              className="inline-flex items-center gap-1 text-ink-muted hover:text-ink underline underline-offset-2"
-            >
-              <RotateCcw className="w-3 h-3" />
-              <span>Reset Local State</span>
-            </button>
-            <span aria-hidden="true">·</span>
-            <Link
-              to="/gallery"
-              className="text-primary-dark hover:text-primary underline underline-offset-2"
-            >
-              Design &amp; Deck Screenshots
-            </Link>
-            <span aria-hidden="true">·</span>
-            <Link
-              to="/demo-sandbox"
-              className="text-ink-muted hover:text-ink underline underline-offset-2"
-            >
-              Interactive Pitch Sandbox
-            </Link>
-          </div>
+          <p>
+            Eligibility results follow published scheme guidelines and never guarantee benefit approval.
+          </p>
         </div>
       </footer>
 

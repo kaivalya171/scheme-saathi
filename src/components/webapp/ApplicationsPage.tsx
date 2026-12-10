@@ -16,7 +16,6 @@ import {
 } from 'lucide-react';
 import { formatINR } from '../../engine/eligibilityEngine';
 import { ApplicationStatus, SubmittedApplication, useWebsite } from '../../state/websiteStore';
-import { OutcomeBadge } from '../ui/Badges';
 
 export interface ApplicationsPageProps {
   onGoToFinder?: () => void;
@@ -65,14 +64,11 @@ export const ApplicationsPage: React.FC<ApplicationsPageProps> = ({
       <section className="rounded-sheet bg-white border border-border p-4 sm:p-6 shadow-card space-y-5 min-w-0">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
           <div className="space-y-1 min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-              Citizen Application Tracker · Live Sync With e-Mitra Desk
-            </p>
             <h1 className="font-display font-bold text-xl sm:text-3xl text-ink leading-snug">
               My Applications &amp; Counter Slips
             </h1>
             <p className="text-sm text-ink-muted max-w-2xl">
-              Check status updates as counter operators verify your papers. Print your e-Mitra Counter Slip before visiting the desk.
+              Track your application progress and print your e-Mitra Counter Slip before visiting the desk.
             </p>
           </div>
 
@@ -172,18 +168,13 @@ export const ApplicationsPage: React.FC<ApplicationsPageProps> = ({
                       >
                         Status: {app.status}
                       </span>
-                      <OutcomeBadge outcome={app.ruleOutcome} compact />
-                      <span className="text-xs font-mono font-medium text-ink-muted">
-                        Clause {app.clauseId}
-                      </span>
                     </div>
 
                     <h2 className="font-display font-bold text-lg sm:text-xl text-ink break-words">
                       {app.schemeName}
                     </h2>
                     <p className="text-xs sm:text-sm text-ink-muted break-words">
-                      Applicant: <strong className="text-ink">{app.citizenName}</strong> (
-                      <span className="font-mono">{app.maskedId}</span>) · {app.district} ·{' '}
+                      Applicant: <strong className="text-ink">{app.citizenName}</strong> · {app.district} ·{' '}
                       <strong className="text-primary-dark">{app.benefitSummary}</strong>
                     </p>
                   </div>
@@ -198,8 +189,8 @@ export const ApplicationsPage: React.FC<ApplicationsPageProps> = ({
                   </button>
                 </div>
 
-                {/* Flat Hairline Metadata Row */}
-                <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs border-y border-border/70 py-3">
+                {/* Clean Summary Metadata Row */}
+                <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs border-y border-border/70 py-3">
                   <div className="min-w-0">
                     <dt className="text-ink-muted">Reference ID</dt>
                     <dd className="font-mono font-bold text-primary-dark mt-0.5 break-all">
@@ -210,12 +201,6 @@ export const ApplicationsPage: React.FC<ApplicationsPageProps> = ({
                     <dt className="text-ink-muted">Case ID</dt>
                     <dd className="font-mono font-bold text-ink mt-0.5 break-all">
                       {app.caseId}
-                    </dd>
-                  </div>
-                  <div className="min-w-0">
-                    <dt className="text-ink-muted">Consent Token</dt>
-                    <dd className="font-mono font-semibold text-ink mt-0.5 break-all">
-                      {app.consentToken} ({app.consentMethod.toUpperCase()})
                     </dd>
                   </div>
                   <div className="min-w-0">
@@ -281,8 +266,8 @@ export const ApplicationsPage: React.FC<ApplicationsPageProps> = ({
                   </div>
                 )}
 
-                {/* Expandable Portal Handshake & Audit Timeline */}
-                <div className="border-t border-border/70 pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                {/* Expandable Submission History */}
+                <div className="border-t border-border/70 pt-3 flex items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => toggleTimeline(app.caseId)}
@@ -296,10 +281,6 @@ export const ApplicationsPage: React.FC<ApplicationsPageProps> = ({
                     )}
                     <span>Submission History ({app.timeline.length} steps)</span>
                   </button>
-
-                  <span className="text-[11px] font-mono text-ink-muted break-all">
-                    Idempotency Key: {app.idempotencyKey}
-                  </span>
                 </div>
 
                 {timelineOpen && (

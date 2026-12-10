@@ -10,7 +10,6 @@ import React, {
 import {
   ActorType,
   CitizenProfile,
-  DEFAULT_CITIZEN_PROFILE,
   DEMO_SCHEMES_CATALOG,
   EvaluatedSchemeResult,
   Language,
@@ -22,12 +21,25 @@ import {
   formatINR,
   parseCitizenUtterance,
   sha256Hex,
-  sha256HexSync,
 } from '../engine/eligibilityEngine';
 
-export const WEBSITE_STORAGE_KEY = 'scheme_saathi_v1';
+export const WEBSITE_STORAGE_KEY = 'scheme_saathi_v2';
 export const AUDIT_GENESIS_HASH = `0x${'0'.repeat(64)}`;
 export const PORTAL_MAX_FILE_BYTES = 2 * 1024 * 1024; // 2 MB portal limit
+
+const CLEAN_CITIZEN_PROFILE: CitizenProfile = {
+  name: '',
+  maskedId: '',
+  district: '',
+  state: 'Rajasthan',
+  age: null,
+  occupation: 'farmer',
+  annualIncome: null,
+  landHectares: null,
+  hasDaughterInCollege: false,
+  isWidowOrSenior: false,
+  category: 'General',
+};
 
 export type WebsiteDocStatus =
   | 'verified'
@@ -41,7 +53,7 @@ export interface WebsiteDocument {
   id: string;
   name: Record<Language, string>;
   docType: 'income' | 'admission' | 'ration' | 'aadhaar' | 'land' | 'other';
-  source: 'DigiLocker (Simulated)' | 'Device Upload (Simulated)' | 'e-Mitra Counter';
+  source: 'DigiLocker' | 'Device Upload' | 'e-Mitra Counter';
   status: WebsiteDocStatus;
   fileName: string;
   fileSizeBytes: number;
@@ -175,249 +187,15 @@ export function canonicalAuditPayload(entry: {
 }
 
 function buildInitialDocuments(): WebsiteDocument[] {
-  return [
-    {
-      id: 'doc-income',
-      name: {
-        hinglish: 'Aay Praman Patra (Income Certificate)',
-        hi: 'आय प्रमाण पत्र',
-        en: 'Income Certificate (Tehsil)',
-      },
-      docType: 'income',
-      source: 'e-Mitra Counter',
-      status: 'expired',
-      fileName: 'income_cert_tehsil_2024.pdf',
-      fileSizeBytes: 680 * 1024,
-      ocrConfidence: 0.88,
-      ocrExtractedText: 'Ramesh Kumar · ₹1,20,000/yr · Valid till 31 Mar 2025 (Synthetic)',
-      issuedDate: '01 Apr 2024 (Synthetic)',
-      expiryDate: '31 Mar 2025 (Synthetic)',
-      alertTitle: 'Expired: Valid till 31 Mar 2025 (Synthetic)',
-      alertDetail:
-        'This scheme requires an income certificate issued within the last 12 months.',
-      actionStep: 'Renew Income Certificate at e-Mitra or upload a fresh copy.',
-    },
-    {
-      id: 'doc-admission',
-      name: {
-        hinglish: 'College Admission Fee Receipt',
-        hi: 'कॉलेज प्रवेश शुल्क रसीद',
-        en: 'College Admission Fee Receipt',
-      },
-      docType: 'admission',
-      source: 'Device Upload (Simulated)',
-      status: 'compressed',
-      fileName: 'priya_ba_year1_receipt.pdf',
-      fileSizeBytes: Math.round(1.4 * 1024 * 1024),
-      compressedFromBytes: Math.round(6.8 * 1024 * 1024),
-      needsCompression: false,
-      ocrConfidence: 0.94,
-      ocrExtractedText: 'Priya Kumari · B.A. Year 1 · Govt. Girls College Jaipur (Synthetic)',
-      issuedDate: '12 Jul 2025 (Synthetic)',
-      alertTitle: 'Auto-compressed for 2 MB portal limit (6.8 MB → 1.4 MB · Synthetic)',
-      alertDetail: 'Legibility verified after 300 DPI grayscale optimization.',
-    },
-    {
-      id: 'doc-ration',
-      name: {
-        hinglish: 'Jan Aadhaar / Ration Card',
-        hi: 'जन आधार / राशन कार्ड',
-        en: 'Jan Aadhaar / Ration Card',
-      },
-      docType: 'ration',
-      source: 'DigiLocker (Simulated)',
-      status: 'mismatch',
-      fileName: 'jan_aadhaar_family_card.pdf',
-      fileSizeBytes: 512 * 1024,
-      ocrConfidence: 0.92,
-      ocrExtractedText: 'Name read: "Ramesh Kr." vs Profile: "Ramesh K." (Synthetic)',
-      issuedDate: '15 Jan 2024 (Synthetic)',
-      alertTitle: 'Minor spelling difference found',
-      alertDetail: 'Initials "Kr." vs "K.". Edit the name text below or confirm at counter.',
-    },
-    {
-      id: 'doc-aadhaar',
-      name: {
-        hinglish: 'Citizen Aadhaar (Masked e-KYC)',
-        hi: 'नागरिक आधार (मास्क्ड)',
-        en: 'Citizen Aadhaar (Masked e-KYC)',
-      },
-      docType: 'aadhaar',
-      source: 'DigiLocker (Simulated)',
-      status: 'verified',
-      fileName: 'masked_aadhaar_ekyc_4471.pdf',
-      fileSizeBytes: 340 * 1024,
-      ocrConfidence: 0.99,
-      ocrExtractedText: 'ID: XXXX-XXXX-4471 · Jaipur Rural · Legible',
-      issuedDate: 'Verified e-KYC (Synthetic)',
-    },
-  ];
+  return [];
 }
 
 function buildInitialApplications(): SubmittedApplication[] {
-  return [
-    {
-      caseId: 'SYN-CASE-2026-0419',
-      referenceId: 'SYN-REF-2026-8841',
-      schemeId: 'vidya-setu',
-      schemeName: 'Vidya Setu Girls College Grant (DEMO)',
-      benefitSummary: '₹18,000 / year (Synthetic)',
-      clauseId: 'DEMO-VS-1.4',
-      ruleOutcome: 'ELIGIBLE',
-      citizenName: 'Ramesh K.',
-      maskedId: 'XXXX-XXXX-4471',
-      district: 'Jaipur (Rural), Rajasthan',
-      ageCategory: 'Farmer · Daughter UG Year 1',
-      annualIncome: 120000,
-      submittedAt: 'Today, 10:14',
-      status: 'In process',
-      consentToken: 'CNS-9914-OK',
-      idempotencyKey: 'IDEM-SYN-4471-VS01',
-      consentMethod: 'tap',
-      attachedDocIds: ['doc-income', 'doc-admission', 'doc-aadhaar'],
-      verifiedDocIds: ['doc-aadhaar', 'doc-admission'],
-      escalatedToTehsil: false,
-      alerts: [
-        { label: 'Income Cert EXPIRED', severity: 'saffron' },
-        { label: 'PDF Compressed (1.4 MB)', severity: 'info' },
-      ],
-      deadlineReminder: 'Renew your Tehsil Income Certificate by 30 Jul 2026 for final disbursement.',
-      timeline: [
-        {
-          id: 't1',
-          time: '10:14:02',
-          state: 'error',
-          title: 'Temporary 503 outage: GovPortal (Simulated)',
-          detail: 'State scholarship portal timed out after 8 seconds.',
-          badge: 'SYSTEM RECOVERY',
-        },
-        {
-          id: 't2',
-          time: '10:14:09',
-          state: 'retry',
-          title: 'Retrying safely with saved request ID (no duplicate)',
-          detail: 'Key: IDEM-SYN-4471-VS01 · Consent token: CNS-9914-OK',
-          badge: 'SAFE RETRY',
-        },
-        {
-          id: 't3',
-          time: '10:14:12',
-          state: 'success',
-          title: 'Submitted to GovPortal (Simulated)',
-          detail: 'Reference: SYN-REF-2026-8841 (Synthetic)',
-          badge: 'VERIFIED RECEIPT',
-        },
-      ],
-    },
-    {
-      caseId: 'SYN-CASE-2026-0420',
-      referenceId: 'SYN-REF-2026-8849',
-      schemeId: 'indira-mahila-pension',
-      schemeName: 'Samman Senior & Widow Social Pension (DEMO)',
-      benefitSummary: '₹1,500 / month (Synthetic)',
-      clauseId: 'DEMO-SP-5.1',
-      ruleOutcome: 'ELIGIBLE',
-      citizenName: 'Sunita D.',
-      maskedId: 'XXXX-XXXX-8192',
-      district: 'Jaipur (Sanganer), Rajasthan',
-      ageCategory: 'Widow Pension · Age 58',
-      annualIncome: 72000,
-      submittedAt: 'Today, 09:46',
-      status: 'Submitted',
-      consentToken: 'CNS-8192-OK',
-      idempotencyKey: 'IDEM-SYN-8192-SP01',
-      consentMethod: 'voice',
-      attachedDocIds: ['doc-ration', 'doc-aadhaar'],
-      verifiedDocIds: ['doc-aadhaar'],
-      escalatedToTehsil: false,
-      alerts: [{ label: 'Name Mismatch (OCR)', severity: 'conflict' }],
-      deadlineReminder: 'e-Mitra counter verification scheduled by 30 Jul 2026.',
-      timeline: [
-        {
-          id: 's1',
-          time: '09:46:18',
-          state: 'success',
-          title: 'Submitted to GovPortal (Simulated)',
-          detail: 'Voice Consent CNS-8192-OK · Reference: SYN-REF-2026-8849',
-          badge: 'VERIFIED RECEIPT',
-        },
-      ],
-    },
-  ];
+  return [];
 }
 
 function buildInitialAuditLog(): WebsiteAuditEntry[] {
-  const rawEvents: Array<{
-    seq: number;
-    timestamp: string;
-    time: string;
-    actor: string;
-    actorType: ActorType;
-    action: string;
-  }> = [
-    {
-      seq: 1,
-      timestamp: '2026-04-10T10:08:11.000Z',
-      time: '10:08:11',
-      actor: 'Intake Agent',
-      actorType: 'LLM',
-      action: 'PARSE_HINGLISH_UTTERANCE (Jaipur Rural · Farmer · Daughter UG)',
-    },
-    {
-      seq: 2,
-      timestamp: '2026-04-10T10:09:18.000Z',
-      time: '10:09:18',
-      actor: 'Authority Resolver',
-      actorType: 'RULE',
-      action: 'CONFLICT_RESOLVED (Circular No. 41/2025 Rank 2 > Brochure Rank 3)',
-    },
-    {
-      seq: 3,
-      timestamp: '2026-04-10T10:10:02.000Z',
-      time: '10:10:02',
-      actor: 'Eligibility Verifier',
-      actorType: 'RULE',
-      action: 'EVAL_DETERMINISTIC (VS: ELIGIBLE | KS: NOT_CURRENTLY_MATCHED)',
-    },
-    {
-      seq: 4,
-      timestamp: '2026-04-10T10:13:19.000Z',
-      time: '10:13:19',
-      actor: 'Citizen (Ramesh K.)',
-      actorType: 'HUMAN',
-      action: 'CONSENT_TOKEN_ISSUED (CNS-9914-OK)',
-    },
-    {
-      seq: 5,
-      timestamp: '2026-04-10T10:14:12.000Z',
-      time: '10:14:12',
-      actor: 'Tracking Agent',
-      actorType: 'RULE',
-      action: 'SUBMIT_SIMULATED_GOVPORTAL (SYN-REF-2026-8841)',
-    },
-  ];
-
-  const entries: WebsiteAuditEntry[] = [];
-  let prevHash = AUDIT_GENESIS_HASH;
-  for (const ev of rawEvents) {
-    const payloadHash = sha256HexSync(
-      canonicalAuditPayload({
-        seq: ev.seq,
-        timestamp: ev.timestamp,
-        actor: ev.actor,
-        actorType: ev.actorType,
-        action: ev.action,
-        prevHash,
-      })
-    );
-    entries.push({
-      ...ev,
-      prevHash,
-      payloadHash,
-    });
-    prevHash = payloadHash;
-  }
-  return entries;
+  return [];
 }
 
 function getInitialState(): PersistedWebsiteState {
@@ -425,8 +203,8 @@ function getInitialState(): PersistedWebsiteState {
     version: 1,
     language: 'hinglish',
     voiceEnabled: true,
-    profile: DEFAULT_CITIZEN_PROFILE,
-    activePresetId: 'farmer-daughter',
+    profile: CLEAN_CITIZEN_PROFILE,
+    activePresetId: null,
     lastUtterance: '',
     useStaleBrochure: false,
     digilockerOutage: false,
@@ -447,15 +225,10 @@ function getInitialState(): PersistedWebsiteState {
     return {
       ...fallback,
       ...parsed,
-      profile: { ...DEFAULT_CITIZEN_PROFILE, ...parsed.profile },
-      documents:
-        Array.isArray(parsed.documents) && parsed.documents.length > 0
-          ? parsed.documents
-          : fallback.documents,
-      applications: Array.isArray(parsed.applications)
-        ? parsed.applications
-        : fallback.applications,
-      auditLog: parsed.auditLog.length > 0 ? parsed.auditLog : fallback.auditLog,
+      profile: { ...CLEAN_CITIZEN_PROFILE, ...parsed.profile },
+      documents: Array.isArray(parsed.documents) ? parsed.documents : [],
+      applications: Array.isArray(parsed.applications) ? parsed.applications : [],
+      auditLog: Array.isArray(parsed.auditLog) ? parsed.auditLog : [],
       readNotificationIds: Array.isArray(parsed.readNotificationIds)
         ? parsed.readNotificationIds
         : [],
@@ -770,14 +543,14 @@ export const WebsiteProvider: React.FC<{ children: React.ReactNode }> = ({ child
             if (d.id !== docIdOrNull) return d;
             resultingDoc = {
               ...d,
-              source: 'Device Upload (Simulated)',
+              source: 'Device Upload',
               fileName: file.name,
               fileSizeBytes: file.size,
               compressedFromBytes: undefined,
               needsCompression: tooBig,
               status: tooBig ? 'pending' : 'verified',
               ocrConfidence: 0.93,
-              ocrExtractedText: `${file.name} · ${sizeMb} MB · Uploaded from device (Simulated OCR)`,
+              ocrExtractedText: `${file.name} · ${sizeMb} MB · Uploaded from device`,
               issuedDate: 'Today (Device Upload)',
               expiryDate: undefined,
               alertTitle: tooBig
@@ -804,7 +577,7 @@ export const WebsiteProvider: React.FC<{ children: React.ReactNode }> = ({ child
             en: label,
           },
           docType: 'other',
-          source: 'Device Upload (Simulated)',
+          source: 'Device Upload',
           status: tooBig ? 'pending' : 'verified',
           fileName: file.name,
           fileSizeBytes: file.size,
@@ -838,7 +611,7 @@ export const WebsiteProvider: React.FC<{ children: React.ReactNode }> = ({ child
             en: customTitle || file.name,
           },
           docType: 'other',
-          source: 'Device Upload (Simulated)',
+          source: 'Device Upload',
           status: tooBig ? 'pending' : 'verified',
           fileName: file.name,
           fileSizeBytes: file.size,
@@ -910,9 +683,9 @@ export const WebsiteProvider: React.FC<{ children: React.ReactNode }> = ({ child
             ...d,
             status: 'verified',
             source: 'e-Mitra Counter',
-            issuedDate: 'Today (Simulated e-Mitra Renewal)',
-            expiryDate: '31 Mar 2027 (Synthetic)',
-            ocrExtractedText: `${profile.name} · ${profile.annualIncome !== null ? formatINR(profile.annualIncome) : '₹90,000'}/yr · Valid till 31 Mar 2027 (Synthetic)`,
+            issuedDate: 'Today',
+            expiryDate: '31 Mar 2027',
+            ocrExtractedText: `${profile.name} · ${profile.annualIncome !== null ? formatINR(profile.annualIncome) : '₹90,000'}/yr · Valid till 31 Mar 2027`,
             alertTitle: undefined,
             alertDetail: undefined,
             actionStep: undefined,
@@ -933,7 +706,7 @@ export const WebsiteProvider: React.FC<{ children: React.ReactNode }> = ({ child
               ? {
                   ...d,
                   status: 'fallback',
-                  alertTitle: 'DigiLocker (Simulated) Temporarily Unavailable',
+                  alertTitle: 'DigiLocker Temporarily Unavailable',
                   alertDetail:
                     'Gateway unreachable right now. Use Device Upload below as fallback.',
                   actionStep: 'Upload PDF or photo directly from your device.',
@@ -949,31 +722,51 @@ export const WebsiteProvider: React.FC<{ children: React.ReactNode }> = ({ child
         return {
           ok: false,
           error:
-            'DigiLocker (Simulated) is currently experiencing a simulated 503 outage. Please upload from device instead.',
+            'DigiLocker is currently experiencing a simulated 503 outage. Please upload from device instead.',
         };
       }
 
-      setDocuments((prev) =>
-        prev.map((d) =>
+      setDocuments((prev) => {
+        const exists = prev.some((d) => d.id === docId);
+        if (!exists) {
+          const citizenLabel = profile.name.trim() || 'Citizen Applicant';
+          const newDoc: WebsiteDocument = {
+            id: `doc-digilocker-${Date.now()}`,
+            name: {
+              hinglish: 'Aadhaar e-KYC Record',
+              hi: 'आधार ई-केवाईसी',
+              en: 'Aadhaar e-KYC Record',
+            },
+            docType: 'aadhaar',
+            source: 'DigiLocker',
+            status: 'verified',
+            fileName: 'aadhaar_ekyc_verified.pdf',
+            fileSizeBytes: 340 * 1024,
+            ocrConfidence: 0.99,
+            ocrExtractedText: `${citizenLabel} · ${profile.district || 'Rajasthan'} · Verified e-KYC`,
+            issuedDate: 'Fetched Today via DigiLocker',
+          };
+          return [newDoc, ...prev];
+        }
+        return prev.map((d) =>
           d.id === docId
             ? {
                 ...d,
-                source: 'DigiLocker (Simulated)',
+                source: 'DigiLocker',
                 status: 'verified',
                 ocrConfidence: 0.99,
-                issuedDate: 'Fetched Today via DigiLocker (Simulated)',
-                expiryDate: d.docType === 'income' ? '31 Mar 2027 (Synthetic)' : d.expiryDate,
+                issuedDate: 'Fetched Today via DigiLocker',
                 alertTitle: undefined,
                 alertDetail: undefined,
                 actionStep: undefined,
               }
             : d
-        )
-      );
+        );
+      });
       void appendAudit('DigiLocker Gateway', 'SYSTEM', `DIGILOCKER_FETCH_VERIFIED (${docId})`);
       return { ok: true };
     },
-    [appendAudit, digilockerOutage]
+    [appendAudit, digilockerOutage, profile.district, profile.name]
   );
 
   const submitApplication = useCallback(
@@ -991,10 +784,10 @@ export const WebsiteProvider: React.FC<{ children: React.ReactNode }> = ({ child
       const schemeDef = DEMO_SCHEMES_CATALOG.find((d) => d.id === scheme.id);
       const randNum = Math.floor(1000 + Math.random() * 9000);
       const caseSeq = 421 + applications.length;
-      const caseId = `SYN-CASE-2026-0${caseSeq}`;
-      const referenceId = `SYN-REF-2026-${randNum}`;
+      const caseId = `CASE-2026-0${caseSeq}`;
+      const referenceId = `REF-2026-${randNum}`;
       const consentToken = `CNS-${randNum}-OK`;
-      const idempotencyKey = `IDEM-SYN-${randNum}-${scheme.id.slice(0, 4).toUpperCase()}`;
+      const idempotencyKey = `IDEM-${randNum}-${scheme.id.slice(0, 4).toUpperCase()}`;
       const docIds =
         attachedDocIds && attachedDocIds.length > 0
           ? attachedDocIds
@@ -1014,7 +807,7 @@ export const WebsiteProvider: React.FC<{ children: React.ReactNode }> = ({ child
           id: `${caseId}-t1`,
           time: nowStr,
           state: 'error',
-          title: 'Temporary 503 outage: GovPortal (Simulated)',
+          title: 'Temporary 503 outage: GovPortal',
           detail: 'Portal gateway timed out on the first attempt.',
           badge: 'SYSTEM RECOVERY',
         });
@@ -1037,8 +830,8 @@ export const WebsiteProvider: React.FC<{ children: React.ReactNode }> = ({ child
         id: `${caseId}-t3`,
         time: nowStr,
         state: 'success',
-        title: 'Submitted to GovPortal (Simulated)',
-        detail: `Reference: ${referenceId} (Synthetic) · Consent: ${consentToken}`,
+        title: 'Submitted to GovPortal',
+        detail: `Reference: ${referenceId} · Consent: ${consentToken}`,
         badge: 'VERIFIED RECEIPT',
       });
 
@@ -1368,35 +1161,22 @@ export const WebsiteProvider: React.FC<{ children: React.ReactNode }> = ({ child
       }
     }
 
-    if (profile.occupation === 'farmer' && profile.landHectares === null) {
+    if (profile.occupation === 'farmer' && profile.district && profile.landHectares === null) {
       const id = 'notif-profile-land';
       list.push({
         id,
-        title: 'Add land size for Krishi Sinchai Input Aid (DEMO)',
+        title: 'Add land area for Krishi Sinchai Input Aid',
         message:
-          'Enter your cultivable land area in hectares to check eligibility for ₹9,500 seasonal aid.',
+          'Enter your cultivable land area in hectares to complete eligibility verification.',
         kind: 'missing_doc',
         targetTab: 'finder',
-        timestamp: 'Profile tip',
-        read: readSet.has(id),
-      });
-    }
-
-    if (profile.annualIncome === null) {
-      const id = 'notif-profile-income';
-      list.push({
-        id,
-        title: 'Add annual household income',
-        message: 'Enter your annual income in Find Schemes to check all 8 welfare schemes.',
-        kind: 'missing_doc',
-        targetTab: 'finder',
-        timestamp: 'Profile tip',
+        timestamp: 'Missing field',
         read: readSet.has(id),
       });
     }
 
     return list;
-  }, [applications, documents, profile.annualIncome, profile.landHectares, profile.occupation, readNotificationIds]);
+  }, [applications, documents, profile.district, profile.landHectares, profile.occupation, readNotificationIds]);
 
   const unreadNotificationCount = useMemo(
     () => notifications.filter((n) => !n.read).length,
@@ -1432,8 +1212,8 @@ export const WebsiteProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
     setLanguageState('hinglish');
     setVoiceEnabledState(true);
-    setProfileState(DEFAULT_CITIZEN_PROFILE);
-    setActivePresetId('farmer-daughter');
+    setProfileState(CLEAN_CITIZEN_PROFILE);
+    setActivePresetId(null);
     setLastUtterance('');
     setUseStaleBrochureState(false);
     setDigilockerOutageState(false);

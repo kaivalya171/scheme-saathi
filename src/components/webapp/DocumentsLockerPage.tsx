@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  AlertTriangle,
   CheckCircle2,
   CloudDownload,
   Edit3,
@@ -9,7 +8,6 @@ import {
   RefreshCw,
   ShieldAlert,
   Upload,
-  WifiOff,
 } from 'lucide-react';
 import {
   PORTAL_MAX_FILE_BYTES,
@@ -20,9 +18,9 @@ import {
 
 function formatBytes(bytes: number): string {
   if (bytes >= 1024 * 1024) {
-    return `${(bytes / (1024 * 1024)).toFixed(2)} MB (${bytes.toLocaleString('en-IN')} bytes)`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   }
-  return `${Math.max(1, Math.round(bytes / 1024))} KB (${bytes.toLocaleString('en-IN')} bytes)`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
 const STATUS_LABEL: Record<
@@ -41,8 +39,6 @@ export const DocumentsLockerPage: React.FC = () => {
   const {
     language,
     documents,
-    digilockerOutage,
-    setDigilockerOutage,
     uploadDocumentFile,
     compressDocument,
     updateDocumentOcr,
@@ -90,36 +86,25 @@ export const DocumentsLockerPage: React.FC = () => {
     e.target.value = '';
   };
 
-  const handleSimulateOversizedPdf = () => {
-    const oversizedBytes = Math.round(2.65 * 1024 * 1024);
-    const buffer = new Uint8Array(oversizedBytes);
-    const syntheticBigFile = new File([buffer], 'jamabandi_land_scan_600dpi.pdf', {
-      type: 'application/pdf',
-    });
-    const doc = uploadDocumentFile(null, syntheticBigFile, 'Land Record Scan (600 DPI)');
-    setGatewayNotice({
-      type: 'error',
-      text: `Loaded "${doc.fileName}" (${(doc.fileSizeBytes / (1024 * 1024)).toFixed(2)} MB). Exceeds 2 MB portal cap. Click "Optimize / Compress PDF" to recover.`,
-    });
-  };
-
-  const handleDigiLockerFetch = (doc: WebsiteDocument) => {
-    setFetchingDocId(doc.id);
+  const handleDigiLockerFetch = (docOrId: WebsiteDocument | string) => {
+    const id = typeof docOrId === 'string' ? docOrId : docOrId.id;
+    const label = typeof docOrId === 'string' ? 'Aadhaar e-KYC Record' : docOrId.name[language];
+    setFetchingDocId(id);
     setGatewayNotice(null);
     window.setTimeout(() => {
-      const res = fetchFromDigiLocker(doc.id);
+      const res = fetchFromDigiLocker(id);
       setFetchingDocId(null);
       if (res.ok) {
         setGatewayNotice({
           type: 'success',
-          text: `Fetched "${doc.name[language]}" via DigiLocker (Simulated) and verified e-KYC.`,
+          text: `Fetched "${label}" via DigiLocker.`,
         });
       } else {
         setGatewayNotice({
           type: 'error',
           text:
             res.error ??
-            'DigiLocker (Simulated) 503 Unavailable. Please use Upload Proof from device below.',
+            'DigiLocker is temporarily unavailable. Please use Upload Proof from your device.',
         });
       }
     }, 350);
@@ -151,40 +136,19 @@ export const DocumentsLockerPage: React.FC = () => {
       <section className="rounded-sheet bg-white border border-border p-4 sm:p-6 shadow-card space-y-5 min-w-0">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
           <div className="space-y-1 min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-              Documents Locker · 2 MB Portal File Limit
-            </p>
             <h1 className="font-display font-bold text-xl sm:text-3xl text-ink leading-snug">
-              Upload Proof, Fix Expiry &amp; Verify Certificates
+              Documents &amp; Certificates
             </h1>
             <p className="text-sm text-ink-muted max-w-3xl">
-              Upload real PDF or photo files from your device, shrink large scans over 2 MB, renew expired certificates, or fetch via DigiLocker (Simulated).
+              Upload PDF or photo proofs from your device, shrink large scans over 2 MB, renew expired certificates, or fetch from DigiLocker.
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3 shrink-0">
+          <div className="flex items-center gap-3 shrink-0">
             <span className="text-xs sm:text-sm font-medium text-ink">
               <strong className="text-verified">{verifiedCount} Ready</strong> ·{' '}
               <strong className="text-saffron-dark">{attentionCount} Need Action</strong>
             </span>
-
-            <button
-              type="button"
-              onClick={() => setDigilockerOutage(!digilockerOutage)}
-              aria-pressed={digilockerOutage}
-              className={`w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-colors ${
-                digilockerOutage
-                  ? 'bg-conflict text-white border-conflict shadow-sm'
-                  : 'bg-surface-warm text-ink border-border hover:border-conflict/50'
-              }`}
-            >
-              <WifiOff className="w-4 h-4 shrink-0" />
-              <span>
-                {digilockerOutage
-                  ? 'DigiLocker 503 Outage: ON'
-                  : 'Simulate DigiLocker Outage'}
-              </span>
-            </button>
           </div>
         </div>
 
@@ -241,11 +205,14 @@ export const DocumentsLockerPage: React.FC = () => {
 
             <button
               type="button"
-              onClick={handleSimulateOversizedPdf}
-              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-saffron/50 bg-saffron-soft text-saffron-dark font-semibold text-xs sm:text-sm hover:bg-amber-100 transition-colors"
+              disabled={fetchingDocId === 'new-aadhaar'}
+              onClick={() => handleDigiLockerFetch('new-aadhaar')}
+              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-primary/40 bg-primary-soft/55 text-primary-dark font-display font-bold text-sm hover:bg-primary-soft transition-colors disabled:opacity-60"
             >
-              <AlertTriangle className="w-4 h-4 shrink-0" />
-              <span>Test &gt;2 MB Oversized PDF</span>
+              <CloudDownload className="w-4 h-4 shrink-0" />
+              <span>
+                {fetchingDocId === 'new-aadhaar' ? 'Fetching DigiLocker...' : 'Fetch from DigiLocker'}
+              </span>
             </button>
           </div>
         </div>
@@ -269,6 +236,16 @@ export const DocumentsLockerPage: React.FC = () => {
       </section>
 
       {/* Document Cards Grid (Flat Hairline Editorial Sections) */}
+      {documents.length === 0 ? (
+        <section className="rounded-card bg-white border border-border p-8 text-center space-y-2 shadow-card">
+          <p className="font-display font-bold text-lg text-ink">
+            No documents uploaded yet
+          </p>
+          <p className="text-sm text-ink-muted max-w-lg mx-auto">
+            Upload your Aadhaar, income certificate, ration card, or college receipt above, or fetch e-KYC directly from DigiLocker.
+          </p>
+        </section>
+      ) : (
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {documents.map((doc) => {
           const statusMeta = STATUS_LABEL[doc.status];
@@ -350,7 +327,7 @@ export const DocumentsLockerPage: React.FC = () => {
                 <div className="pt-3 space-y-2 min-w-0">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="font-semibold text-ink-muted">
-                      Text Read From Document ({Math.round(doc.ocrConfidence * 100)}% match)
+                      Details Read From Document
                     </span>
                     {!isEditingOcr && (
                       <button
@@ -359,7 +336,7 @@ export const DocumentsLockerPage: React.FC = () => {
                         className="min-h-[44px] inline-flex items-center gap-1 text-xs font-bold text-primary hover:text-primary-dark"
                       >
                         <Edit3 className="w-3.5 h-3.5 shrink-0" />
-                        <span>Correct OCR Text</span>
+                        <span>Edit Text</span>
                       </button>
                     )}
                   </div>
@@ -418,7 +395,7 @@ export const DocumentsLockerPage: React.FC = () => {
                     className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-saffron hover:bg-saffron-dark text-white text-xs sm:text-sm font-bold shadow-sm transition-colors"
                   >
                     <RefreshCw className="w-4 h-4 shrink-0" />
-                    <span>Renew at e-Mitra (Simulated)</span>
+                    <span>Renew at e-Mitra</span>
                   </button>
                 )}
 
@@ -430,7 +407,7 @@ export const DocumentsLockerPage: React.FC = () => {
                 >
                   <CloudDownload className={`w-4 h-4 shrink-0 ${isFetching ? 'animate-bounce' : ''}`} />
                   <span>
-                    {isFetching ? 'Fetching DigiLocker...' : 'Fetch via DigiLocker (Simulated)'}
+                    {isFetching ? 'Fetching DigiLocker...' : 'Fetch via DigiLocker'}
                   </span>
                 </button>
 
@@ -449,6 +426,7 @@ export const DocumentsLockerPage: React.FC = () => {
           );
         })}
       </section>
+      )}
     </div>
   );
 };

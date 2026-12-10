@@ -6,9 +6,9 @@ import {
   ChevronDown,
   ChevronUp,
   ExternalLink,
-  GitCompareArrows,
   HelpCircle,
   Mic,
+  RotateCcw,
   Search,
   Send,
   Sparkles,
@@ -20,7 +20,6 @@ import {
   EvaluatedSchemeResult,
   Language,
   OutcomeStatus,
-  PERSONA_PRESETS,
   formatINR,
   parseCitizenUtterance,
 } from '../../engine/eligibilityEngine';
@@ -36,12 +35,10 @@ export interface SchemeFinderPageProps {
 
 type OutcomeFilter = 'ALL' | OutcomeStatus;
 
-const HERO_COPY: Record<
+const SEARCH_COPY: Record<
   Language,
   {
-    eyebrow: string;
-    title: string;
-    subtitle: string;
+    heading: string;
     micCta: string;
     micListening: string;
     placeholder: string;
@@ -50,45 +47,33 @@ const HERO_COPY: Record<
   }
 > = {
   hinglish: {
-    eyebrow: 'हिन्दी / Hinglish / English · Civic Eligibility Portal',
-    title: 'Apni Sarkari Yojana Patrata Jaanein',
-    subtitle:
-      'Bolkar ya likhkar apni jankari batayein. Rule engine turant 8 demo yojanaon par verified clause ke saath patrata check karta hai.',
+    heading: 'Sarkari Yojana Khoj',
     micCta: 'Speak Now',
     micListening: 'Sun rahe hain... Boliye',
     placeholder:
-      'Type or speak: "Main Jaipur ka chhota kisan hoon, beti college ja rahi hai, income 90000"',
+      'Apni jankari likhein ya bolein (jaise: district, kaam, saalana aay, parivar)...',
     extractBtn: 'Check Schemes',
     listenSummary: 'Listen to Summary',
   },
   hi: {
-    eyebrow: 'हिन्दी / Hinglish / English · जन-कल्याण पात्रता पोर्टल',
-    title: 'सरकारी योजनाओं की पात्रता जाँचें',
-    subtitle:
-      'बोलकर या लिखकर अपनी जानकारी दें। नियम इंजन तुरंत 8 डेमो योजनाओं पर सटीक क्लॉज़ और स्रोत प्रमाण के साथ जांच करता है।',
+    heading: 'सरकारी योजना खोजें',
     micCta: 'Speak Now (बोलें)',
     micListening: 'सुन रहे हैं... बोलिए',
     placeholder:
-      'लिखें या बोलें: "मैं जयपुर का छोटा किसान हूँ, बेटी कॉलेज जा रही है, आय 90000"',
+      'अपनी जानकारी लिखें या बोलें (जैसे: जिला, व्यवसाय, वार्षिक आय, परिवार)...',
     extractBtn: 'योजनाएं जाँचें',
     listenSummary: 'Listen to Summary',
   },
   en: {
-    eyebrow: 'हिन्दी / Hinglish / English · Public-Service Eligibility Screener',
-    title: 'Check Welfare Scheme Eligibility With Citations',
-    subtitle:
-      'Speak in Hindi, Hinglish, or English or edit your profile below. Every verdict is computed deterministically with official clause citations.',
+    heading: 'Scheme Eligibility Search',
     micCta: 'Speak Now',
     micListening: 'Listening... Speak now',
     placeholder:
-      'Type or speak: "Main Jaipur ka chhota kisan hoon, beti college ja rahi hai, income 90000"',
+      'Describe your household details in Hindi, Hinglish, or English...',
     extractBtn: 'Check Schemes',
     listenSummary: 'Listen to Summary',
   },
 };
-
-const SAMPLE_VOICE_UTTERANCE =
-  'Main Jaipur ka chhota kisan hoon, beti college ja rahi hai, income 90000';
 
 const RAJASTHAN_DISTRICTS = [
   'Jaipur (Rural)',
@@ -116,18 +101,16 @@ export const SchemeFinderPage: React.FC<SchemeFinderPageProps> = ({
     voiceEnabled,
     speakText,
     profile,
-    activePresetId,
-    lastUtterance,
     updateProfile,
-    applyPersonaPreset,
     applyUtterance,
     useStaleBrochure,
     setUseStaleBrochure,
     evaluatedSchemes,
+    resetWebsiteData,
   } = useWebsite();
 
-  const copy = HERO_COPY[language];
-  const [queryText, setQueryText] = useState<string>(lastUtterance);
+  const copy = SEARCH_COPY[language];
+  const [queryText, setQueryText] = useState<string>('');
   const [listening, setListening] = useState<boolean>(false);
   const [voiceNote, setVoiceNote] = useState<string>('');
   const [filter, setFilter] = useState<OutcomeFilter>('ALL');
@@ -219,14 +202,18 @@ export const SchemeFinderPage: React.FC<SchemeFinderPageProps> = ({
     };
     const Recognition = win.SpeechRecognition || win.webkitSpeechRecognition;
 
-    const applyCapturedVoice = (transcript: string, fallbackUsed: boolean) => {
+    const applyCapturedVoice = (transcript: string) => {
       setListening(false);
+      if (!transcript) {
+        setVoiceNote('No speech detected. Please speak again or type your details below.');
+        return;
+      }
       setQueryText(transcript);
       const parsed = applyUtterance(transcript);
       setVoiceNote(
-        fallbackUsed
-          ? `Simulated Hinglish voice capture: "${transcript}" (${parsed.detectedSignals.length} fields updated)`
-          : `Voice captured: "${transcript}" (${parsed.detectedSignals.length} fields updated)`
+        parsed.detectedSignals.length > 0
+          ? `Captured: ${parsed.detectedSignals.join(', ')}`
+          : `Heard: "${transcript}"`
       );
       if (parsed.requiresIncomeReadback && parsed.updates.annualIncome) {
         speakText(
@@ -247,36 +234,36 @@ export const SchemeFinderPage: React.FC<SchemeFinderPageProps> = ({
         const fallbackTimer = window.setTimeout(() => {
           if (!finished) {
             finished = true;
-            applyCapturedVoice(SAMPLE_VOICE_UTTERANCE, true);
+            setListening(false);
+            setVoiceNote('Microphone timed out. Type your details in the search bar.');
           }
-        }, 2500);
+        }, 5000);
 
         rec.onresult = (event) => {
           if (finished) return;
           finished = true;
           window.clearTimeout(fallbackTimer);
-          const transcript =
-            event.results?.[0]?.[0]?.transcript?.trim() || SAMPLE_VOICE_UTTERANCE;
-          applyCapturedVoice(transcript, false);
+          const transcript = event.results?.[0]?.[0]?.transcript?.trim() ?? '';
+          applyCapturedVoice(transcript);
         };
 
         rec.onerror = () => {
           if (finished) return;
           finished = true;
           window.clearTimeout(fallbackTimer);
-          applyCapturedVoice(SAMPLE_VOICE_UTTERANCE, true);
+          setListening(false);
+          setVoiceNote('Microphone unavailable or permission denied. Please type your details.');
         };
 
         rec.start();
         return;
       } catch {
-        // fall through to Hinglish voice fallback
+        // fall through
       }
     }
 
-    window.setTimeout(() => {
-      applyCapturedVoice(SAMPLE_VOICE_UTTERANCE, true);
-    }, 650);
+    setListening(false);
+    setVoiceNote('Browser voice input is unavailable here. Please type your details in the search bar.');
   };
 
   const handleListenSummary = () => {
@@ -346,147 +333,83 @@ export const SchemeFinderPage: React.FC<SchemeFinderPageProps> = ({
         </div>
       )}
 
-      {/* 1. Warm Asymmetric Civic Hero + Mobile-Friendly Voice/Text Intake */}
-      <section className="rounded-sheet bg-primary-dark text-white p-4 sm:p-7 shadow-elevated space-y-4 sm:space-y-5 min-w-0">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-end">
-          <div className="lg:col-span-9 space-y-1.5 min-w-0">
-            <p className="text-xs font-semibold tracking-wide text-amber-200">
-              {copy.eyebrow}
-            </p>
-            <h1 className="font-display font-extrabold text-xl sm:text-3xl tracking-tight leading-snug">
-              {copy.title}
-            </h1>
-            <p className="text-sm sm:text-base text-cyan-100/95 leading-relaxed max-w-3xl">
-              {copy.subtitle}
-            </p>
-          </div>
+      {/* 1. Clean White Search & Voice Intake Bar */}
+      <section className="rounded-card bg-white border border-border p-4 sm:p-5 shadow-card space-y-3.5 min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="font-display font-bold text-xl sm:text-2xl text-ink tracking-tight">
+            {copy.heading}
+          </h1>
 
-          <div className="lg:col-span-3 flex lg:justify-end">
-            <button
-              type="button"
-              onClick={handleListenSummary}
-              className="min-h-[44px] w-full lg:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-sm font-semibold transition-colors"
-            >
-              <Volume2 className="w-4 h-4 text-amber-300 shrink-0" />
-              <span>{copy.listenSummary}</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleListenSummary}
+            className="min-h-[40px] inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-surface-warm hover:bg-primary-soft/60 border border-border text-primary-dark text-xs sm:text-sm font-semibold transition-colors"
+          >
+            <Volume2 className="w-4 h-4 text-saffron shrink-0" />
+            <span>{copy.listenSummary}</span>
+          </button>
         </div>
 
         {/* Mobile Stacked / Desktop Inline Voice + Search Bar */}
-        <form onSubmit={handleExtractSubmit} className="space-y-3">
-          <div className="flex flex-col sm:flex-row sm:flex-wrap lg:flex-nowrap items-stretch gap-2.5 bg-white p-2.5 sm:p-2 rounded-2xl shadow-card text-ink">
+        <form onSubmit={handleExtractSubmit} className="space-y-2.5">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap lg:flex-nowrap items-stretch gap-2 p-1.5 rounded-xl border border-border bg-surface-warm/60 text-ink">
             <button
               type="button"
               onClick={handleSpeakNow}
-              className={`w-full sm:w-auto min-h-[50px] sm:min-h-[48px] inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl font-display font-bold text-base transition-all shrink-0 ${
+              className={`w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg font-display font-bold text-sm transition-all shrink-0 ${
                 listening
                   ? 'bg-conflict text-white animate-pulse'
                   : 'bg-saffron hover:bg-saffron-dark text-white shadow-sm'
               }`}
             >
-              <Mic className="w-5 h-5 shrink-0" />
+              <Mic className="w-4 h-4 shrink-0" />
               <span>{listening ? copy.micListening : copy.micCta}</span>
             </button>
 
             <div className="relative flex-1 min-w-0">
-              <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 aria-label="Describe your situation in Hindi, Hinglish, or English"
                 value={queryText}
                 onChange={(e) => handleQueryChange(e.target.value)}
                 placeholder={copy.placeholder}
-                className="w-full min-h-[48px] pl-10 pr-3.5 py-3 rounded-xl bg-surface-warm/60 border border-border/70 sm:border-0 text-base sm:text-sm text-ink placeholder:text-ink-muted/75 focus:outline-none focus:ring-2 focus:ring-primary focus:bg-white"
+                className="w-full min-h-[48px] pl-9 pr-3.5 py-2.5 rounded-lg bg-white text-base sm:text-sm text-ink placeholder:text-ink-muted/75 focus:outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
 
             <button
               type="submit"
-              className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary hover:bg-primary-dark text-white font-display font-bold text-sm sm:text-base transition-colors shrink-0"
+              className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-white font-display font-bold text-sm transition-colors shrink-0"
             >
               <Send className="w-4 h-4 shrink-0" />
               <span>{copy.extractBtn}</span>
             </button>
           </div>
 
-          {/* Detected Slots / Try Example */}
-          <div className="flex flex-wrap items-center gap-2 text-xs text-cyan-100">
-            {liveParsePreview.detectedSignals.length > 0 ? (
-              <>
-                <span className="inline-flex items-center gap-1 font-semibold text-amber-200">
-                  <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                  <span>Captured:</span>
-                </span>
-                {liveParsePreview.detectedSignals.map((sig) => (
-                  <span
-                    key={sig}
-                    className="px-2.5 py-1 rounded-md bg-white/15 text-white font-medium"
-                  >
-                    {sig}
-                  </span>
-                ))}
-              </>
-            ) : (
-              <span className="break-words">
-                Example:{' '}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQueryText(SAMPLE_VOICE_UTTERANCE);
-                    applyUtterance(SAMPLE_VOICE_UTTERANCE);
-                  }}
-                  className="underline font-medium text-amber-200 hover:text-white text-left"
-                >
-                  "{SAMPLE_VOICE_UTTERANCE}"
-                </button>
+          {liveParsePreview.detectedSignals.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+              <span className="inline-flex items-center gap-1 font-semibold text-primary-dark">
+                <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                <span>Detected:</span>
               </span>
-            )}
-          </div>
+              {liveParsePreview.detectedSignals.map((sig) => (
+                <span
+                  key={sig}
+                  className="px-2.5 py-0.5 rounded-md bg-primary-soft text-primary-dark font-medium"
+                >
+                  {sig}
+                </span>
+              ))}
+            </div>
+          )}
 
           {voiceNote && (
-            <div className="rounded-xl bg-white/15 border border-white/20 px-3.5 py-2 text-xs text-white font-medium break-words">
+            <div className="rounded-xl bg-surface-warm border border-border px-3.5 py-2 text-xs text-ink font-medium break-words">
               {voiceNote}
             </div>
           )}
         </form>
-
-        {/* Quick Sample Citizen Personas: Clean 2-col Mobile / 4-col Desktop Grid */}
-        <div className="pt-3 border-t border-white/15 space-y-2">
-          <span className="text-xs font-semibold text-cyan-100 block">
-            Sample Citizens:
-          </span>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-            {PERSONA_PRESETS.map((preset) => {
-              const isActive = activePresetId === preset.id;
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  onClick={() => {
-                    applyPersonaPreset(preset.id);
-                    setQueryText('');
-                    setVoiceNote('');
-                  }}
-                  className={`min-h-[48px] px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all border text-left min-w-0 ${
-                    isActive
-                      ? 'bg-white text-primary-dark border-white shadow-sm'
-                      : 'bg-white/10 text-white border-white/20 hover:bg-white/20'
-                  }`}
-                >
-                  <div className="leading-snug break-words">{preset.label[language]}</div>
-                  <div
-                    className={`text-[11px] font-normal mt-0.5 leading-snug break-words ${
-                      isActive ? 'text-ink-muted' : 'text-cyan-100/80'
-                    }`}
-                  >
-                    {preset.description[language]}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
       </section>
 
       {/* 2. Clean Editable Citizen Profile Strip */}
@@ -494,32 +417,27 @@ export const SchemeFinderPage: React.FC<SchemeFinderPageProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/70">
           <div className="min-w-0">
             <h2 className="font-display font-bold text-base sm:text-lg text-ink break-words">
-              Citizen Details: {profile.name}{' '}
-              <span className="font-mono text-sm font-normal text-ink-muted">
-                ({profile.maskedId})
-              </span>
+              Household Details{profile.name ? `: ${profile.name}` : ''}
             </h2>
             <p className="text-xs text-ink-muted mt-0.5">
-              Update any field below. All 8 schemes recompute instantly from published rules.
+              Enter your details below to check matching welfare schemes.
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setUseStaleBrochure(!useStaleBrochure)}
-            className={`w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors shrink-0 ${
-              useStaleBrochure
-                ? 'bg-conflict-soft text-conflict border-conflict/40'
-                : 'bg-surface-warm text-ink border-border hover:border-primary/50'
-            }`}
-          >
-            <GitCompareArrows className="w-4 h-4 shrink-0" />
-            <span className="truncate">
-              {useStaleBrochure
-                ? 'Rule Source: Stale Brochure (₹1,50,000)'
-                : 'Rule Source: Official Circular (Rank 2)'}
-            </span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                resetWebsiteData();
+                setQueryText('');
+                setVoiceNote('');
+              }}
+              className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-border bg-canvas text-ink-muted hover:text-ink"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Clear Form</span>
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
@@ -528,6 +446,7 @@ export const SchemeFinderPage: React.FC<SchemeFinderPageProps> = ({
             <input
               type="text"
               list="rajasthan-districts"
+              placeholder="e.g. Jaipur (Rural)"
               value={profile.district}
               onChange={(e) => updateProfile({ district: e.target.value })}
               className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-border bg-surface-warm/50 text-base sm:text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-primary focus:bg-white"
@@ -627,7 +546,7 @@ export const SchemeFinderPage: React.FC<SchemeFinderPageProps> = ({
           </label>
         </div>
 
-        {/* Household Checkboxes & Quick Income Presets */}
+        {/* Household Checkboxes & Optional Applicant Name */}
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3 pt-3 border-t border-border/70">
           <div className="flex flex-wrap items-center gap-4 sm:gap-5">
             <label className="min-h-[44px] inline-flex items-center gap-2.5 text-sm font-medium text-ink cursor-pointer">
@@ -653,23 +572,16 @@ export const SchemeFinderPage: React.FC<SchemeFinderPageProps> = ({
             </label>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-ink-muted font-medium">Quick Income:</span>
-            {[85000, 120000, 210000].map((amt) => (
-              <button
-                key={amt}
-                type="button"
-                onClick={() => updateProfile({ annualIncome: amt })}
-                className={`min-h-[44px] px-3 py-1.5 rounded-lg font-mono font-semibold border transition-colors ${
-                  profile.annualIncome === amt
-                    ? 'bg-primary text-white border-primary'
-                    : 'bg-surface-warm text-ink border-border hover:border-primary/50'
-                }`}
-              >
-                {formatINR(amt)}
-              </button>
-            ))}
-          </div>
+          <label className="flex items-center gap-2 text-xs">
+            <span className="text-ink-muted font-semibold shrink-0">Applicant Name:</span>
+            <input
+              type="text"
+              placeholder="Optional"
+              value={profile.name}
+              onChange={(e) => updateProfile({ name: e.target.value })}
+              className="min-h-[40px] w-44 px-3 py-1.5 rounded-lg border border-border bg-surface-warm/50 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary focus:bg-white"
+            />
+          </label>
         </div>
       </section>
 
@@ -769,15 +681,9 @@ export const SchemeFinderPage: React.FC<SchemeFinderPageProps> = ({
                 className={`rounded-card bg-white border ${borderAccent} p-4 sm:p-5 shadow-card flex flex-col justify-between gap-4 min-w-0`}
               >
                 <div className="space-y-3 min-w-0">
-                  {/* Outcome + Authority Rank Line */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
-                    <div className="shrink-0">
-                      <OutcomeBadge outcome={scheme.outcome} />
-                    </div>
-                    <span className="text-xs font-mono text-ink-muted">
-                      Rank {scheme.provenance.authorityRank} {scheme.provenance.authorityName} ·{' '}
-                      {scheme.matchedRulesCount}/{scheme.totalRulesCount} rules met
-                    </span>
+                  {/* Outcome Badge */}
+                  <div className="flex items-center justify-between gap-2">
+                    <OutcomeBadge outcome={scheme.outcome} />
                   </div>
 
                   {/* Scheme Title & Benefit */}
@@ -798,10 +704,9 @@ export const SchemeFinderPage: React.FC<SchemeFinderPageProps> = ({
                     </p>
                   </div>
 
-                  {/* Status + Provenance */}
-                  <div className="pt-2.5 border-t border-border/70 space-y-2">
+                  {/* Status Line */}
+                  <div className="pt-2 border-t border-border/70">
                     <p className="text-xs font-semibold text-ink">{scheme.statusLine}</p>
-                    <ProvenanceChip provenance={scheme.provenance} />
                   </div>
 
                   {/* Stale Brochure Warning Note if present */}
@@ -907,6 +812,9 @@ export const SchemeFinderPage: React.FC<SchemeFinderPageProps> = ({
                           <strong className="text-ink">Documents Needed:</strong>{' '}
                           {scheme.requiredDocs.join(', ')}
                         </p>
+                        <div className="pt-1">
+                          <ProvenanceChip provenance={scheme.provenance} />
+                        </div>
                       </div>
                     )}
                   </div>
@@ -914,8 +822,8 @@ export const SchemeFinderPage: React.FC<SchemeFinderPageProps> = ({
 
                 {/* Card Footer Actions */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-3 border-t border-border/70">
-                  <span className="text-xs font-mono text-ink-muted">
-                    {scheme.decidedBy === 'HUMAN' ? 'Human Review Required' : 'Rule Verdict'}
+                  <span className="text-xs text-ink-muted">
+                    {scheme.decidedBy === 'HUMAN' ? 'Officer review required' : ''}
                   </span>
 
                   <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2">

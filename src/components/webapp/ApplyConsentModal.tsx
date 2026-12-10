@@ -38,7 +38,7 @@ export const ApplyConsentModal: React.FC<ApplyConsentModalProps> = ({
   const { language, profile, documents, submitApplication, speakText } = useWebsite();
 
   const [selectedDocIds, setSelectedDocIds] = useState<string[]>([]);
-  const [simulate503Retry, setSimulate503Retry] = useState<boolean>(true);
+  const [simulate503Retry] = useState<boolean>(false);
   const [stage, setStage] = useState<SubmissionStage>('consent');
   const [activeStepIndex, setActiveStepIndex] = useState<number>(0);
   const [voiceListening, setVoiceListening] = useState<boolean>(false);
@@ -182,7 +182,7 @@ export const ApplyConsentModal: React.FC<ApplyConsentModalProps> = ({
           handled = true;
           window.clearTimeout(timer);
           setVoiceListening(false);
-          setVoiceTranscript('"Haan, main sahmat hoon, bhej do" (Simulated voice consent)');
+          setVoiceTranscript('"Haan, main sahmat hoon, bhej do"');
           void runSubmission('voice');
         };
         rec.start();
@@ -194,7 +194,7 @@ export const ApplyConsentModal: React.FC<ApplyConsentModalProps> = ({
 
     window.setTimeout(() => {
       setVoiceListening(false);
-      setVoiceTranscript('"Haan, main sahmat hoon, bhej do" (Simulated voice consent)');
+      setVoiceTranscript('"Haan, main sahmat hoon, bhej do"');
       void runSubmission('voice');
     }, 550);
   };
@@ -208,7 +208,7 @@ export const ApplyConsentModal: React.FC<ApplyConsentModalProps> = ({
         },
         {
           idx: 2,
-          title: '503 Service Unavailable: GovPortal (Simulated)',
+          title: '503 Service Unavailable: GovPortal',
           detail: 'Transient gateway timeout detected. Preparing safe idempotent retry.',
         },
         {
@@ -230,7 +230,7 @@ export const ApplyConsentModal: React.FC<ApplyConsentModalProps> = ({
         },
         {
           idx: 2,
-          title: 'Connecting to GovPortal (Simulated)',
+          title: 'Connecting to GovPortal',
           detail: 'Transmitting masked profile fields and attached document hashes.',
         },
         {
@@ -296,7 +296,7 @@ export const ApplyConsentModal: React.FC<ApplyConsentModalProps> = ({
                       Destination Portal
                     </span>
                     <span className="font-display font-bold text-sm text-primary-dark mt-0.5 block">
-                      GovPortal (Simulated)
+                      GovPortal
                     </span>
                     <span className="text-ink-muted">
                       Only masked ID and checked documents are shared.
@@ -435,25 +435,8 @@ export const ApplyConsentModal: React.FC<ApplyConsentModalProps> = ({
                 )}
               </div>
 
-              {/* 503 Recovery Option & Voice/Error Notices */}
-              <div className="pt-4 space-y-3">
-                <label className="flex items-center justify-between gap-3 min-h-[44px] py-1 cursor-pointer">
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold text-ink">
-                      Test Portal 503 Retry Recovery
-                    </p>
-                    <p className="text-[11px] text-ink-muted">
-                      Simulates a temporary GovPortal outage and safe retry with zero duplicate submission.
-                    </p>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={simulate503Retry}
-                    onChange={(e) => setSimulate503Retry(e.target.checked)}
-                    className="h-5 w-5 rounded border-border text-primary focus:ring-primary shrink-0"
-                  />
-                </label>
-
+              {/* Voice/Error Notices */}
+              <div className="pt-2 space-y-3">
                 {voiceTranscript && (
                   <div className="rounded-xl bg-llm-soft border border-llm/30 px-3.5 py-2 text-xs text-llm font-medium flex items-center gap-2">
                     <Sparkles className="w-4 h-4 shrink-0" />
@@ -478,7 +461,7 @@ export const ApplyConsentModal: React.FC<ApplyConsentModalProps> = ({
                 </div>
                 <div>
                   <h3 className="font-display font-bold text-base text-ink">
-                    Submitting to GovPortal (Simulated)...
+                    Submitting to GovPortal...
                   </h3>
                   <p className="text-xs text-ink-muted">
                     Safe idempotent submission in progress. Please wait.
@@ -536,7 +519,7 @@ export const ApplyConsentModal: React.FC<ApplyConsentModalProps> = ({
                 </div>
                 <div>
                   <span className="inline-block text-xs font-mono font-semibold uppercase tracking-wide text-verified">
-                    Submitted to GovPortal (Simulated)
+                    Submitted to GovPortal
                   </span>
                   <h3 className="font-display font-bold text-lg text-ink mt-0.5">
                     Application Receipt Recorded
@@ -549,7 +532,7 @@ export const ApplyConsentModal: React.FC<ApplyConsentModalProps> = ({
 
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-xs border-y border-border py-3.5">
                 <div className="min-w-0">
-                  <dt className="text-ink-muted">Reference ID (Synthetic)</dt>
+                  <dt className="text-ink-muted">Reference ID</dt>
                   <dd className="font-mono font-bold text-sm text-primary-dark mt-0.5 break-all">
                     {submittedApp.referenceId}
                   </dd>

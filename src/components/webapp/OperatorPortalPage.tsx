@@ -14,9 +14,7 @@ import {
   RefreshCw,
   Search,
   Send,
-  ShieldAlert,
   ShieldCheck,
-  UserCog,
 } from 'lucide-react';
 import { formatINR } from '../../engine/eligibilityEngine';
 import {
@@ -40,7 +38,6 @@ export const OperatorPortalPage: React.FC = () => {
     toggleOperatorDocVerified,
     escalateApplicationToTehsil,
     verifyChain,
-    simulateTamperOnRow,
     restoreChain,
   } = useWebsite();
 
@@ -118,11 +115,6 @@ export const OperatorPortalPage: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [auditLog]);
 
-  const handleTestTamper = () => {
-    const targetSeq = auditLog.length >= 3 ? auditLog[2].seq : auditLog[0]?.seq;
-    simulateTamperOnRow(targetSeq);
-  };
-
   const handleRestoreChain = () => {
     restoreChain();
   };
@@ -153,25 +145,20 @@ export const OperatorPortalPage: React.FC = () => {
           </span>
         </div>
         <span className="font-mono text-[11px] font-bold shrink-0">
-          CSC / e-Mitra Counter (Simulated)
+          CSC / e-Mitra Counter
         </span>
       </div>
 
       {/* Console Header + Hairline KPI Strip */}
       <section className="bg-white rounded-card border border-border shadow-card overflow-hidden">
         <div className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div className="flex items-start sm:items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-primary-dark text-white flex items-center justify-center shrink-0">
-              <UserCog className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <h1 className="font-display text-lg sm:text-2xl font-extrabold text-ink">
-                e-Mitra / CSC Operator Desk (Simulated)
-              </h1>
-              <p className="text-xs text-ink-muted mt-0.5">
-                Synced with Citizen Applications · Verify attached proofs, update counter status, escalate to Tehsil, and verify the SHA-256 audit log.
-              </p>
-            </div>
+          <div className="min-w-0">
+            <h1 className="font-display text-lg sm:text-2xl font-extrabold text-ink">
+              e-Mitra / CSC Counter Workbench
+            </h1>
+            <p className="text-xs text-ink-muted mt-0.5">
+              Verify citizen documents, update counter status, escalate edge cases to Tehsil, and inspect the SHA-256 audit log.
+            </p>
           </div>
 
           <div className="grid grid-cols-3 sm:inline-flex rounded-lg bg-canvas p-0.5 border border-border w-full lg:w-auto shrink-0">
@@ -354,7 +341,7 @@ export const OperatorPortalPage: React.FC = () => {
                     <p className="text-xs text-ink-muted mt-1 break-words">
                       {activeApp.district} · {activeApp.ageCategory} · Income:{' '}
                       {activeApp.annualIncome !== null
-                        ? `${formatINR(activeApp.annualIncome)}/yr (Synthetic)`
+                        ? `${formatINR(activeApp.annualIncome)}/yr`
                         : 'Not declared'}
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-ink-muted break-all">
@@ -648,16 +635,7 @@ export const OperatorPortalPage: React.FC = () => {
                 <span>Verify Chain</span>
               </button>
 
-              {!hasTamperedEntry ? (
-                <button
-                  type="button"
-                  onClick={handleTestTamper}
-                  className="touch-target min-h-[44px] w-full sm:w-auto px-4 py-2 rounded-xl bg-conflict-soft text-conflict border border-conflict/40 text-xs font-bold inline-flex items-center justify-center gap-2 hover:bg-conflict hover:text-white transition-colors"
-                >
-                  <ShieldAlert className="w-4 h-4" />
-                  <span>Test Tamper Detection</span>
-                </button>
-              ) : (
+              {hasTamperedEntry && (
                 <button
                   type="button"
                   onClick={handleRestoreChain}

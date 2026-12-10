@@ -9,10 +9,10 @@ const PORT = 4177;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 const SCREENSHOT_PATH =
   process.env.WEBSITE_SHOT_PATH ||
-  '/Users/kaivalya/.gemini/antigravity/brain/0a2b00c6-4f2a-4ad5-b924-b3b3181b700a/website_home.png';
+  '/Users/kaivalya/.gemini/antigravity/brain/c1dfbda3-f274-4a2c-8fd5-25043aaa654b/scratch/website_home.png';
 const MOBILE_SCREENSHOT_PATH =
   process.env.WEBSITE_MOBILE_SHOT_PATH ||
-  '/Users/kaivalya/.gemini/antigravity/brain/0a2b00c6-4f2a-4ad5-b924-b3b3181b700a/website_mobile.png';
+  '/Users/kaivalya/.gemini/antigravity/brain/c1dfbda3-f274-4a2c-8fd5-25043aaa654b/scratch/website_mobile.png';
 
 function assert(condition, message) {
   if (!condition) {
@@ -152,28 +152,14 @@ async function main() {
 
       await assertNoEmDash(page, 'Find Schemes');
 
-      // Test Notification Bell & Popover
+      // Test Notification Bell & Popover (clean empty state first, then triggered alert after query)
       const bellBtn = page.locator('header button[aria-label="Notifications"]');
       assert(await bellBtn.isVisible(), 'Notification Bell button missing in navbar');
-      const unreadBadge = bellBtn.locator('[data-testid="unread-notification-count"]');
-      await unreadBadge.waitFor({ state: 'visible' });
-      const initialUnread = Number((await unreadBadge.innerText()).trim());
-      assert(initialUnread > 0, `Expected unread notification count > 0, got ${initialUnread}`);
-
       await bellBtn.click();
       const notifDialog = page.locator('[role="dialog"][aria-label="Citizen Alerts and Reminders"]');
       await notifDialog.waitFor({ state: 'visible' });
-      const firstNotifBtn = notifDialog.locator('div.divide-y > button').first();
-      await firstNotifBtn.waitFor({ state: 'visible' });
-      await firstNotifBtn.click();
+      await bellBtn.click();
       await notifDialog.waitFor({ state: 'hidden' });
-
-      const afterUnread = (await unreadBadge.count()) > 0 ? Number((await unreadBadge.innerText()).trim()) : 0;
-      assert(
-        afterUnread === initialUnread - 1,
-        `Expected unread count to decrement from ${initialUnread} to ${initialUnread - 1}, got ${afterUnread}`
-      );
-      console.log(`Verified Notification Bell (${initialUnread} -> ${afterUnread} unread on click).`);
 
       // Check zero em dashes on Documents & Rules & Circulars too, then return to Find Schemes
       await nav.getByRole('button', { name: /Documents/i }).click();
@@ -182,10 +168,27 @@ async function main() {
       await assertNoEmDash(page, 'Rules & Circulars');
       await nav.getByRole('button', { name: /Find Schemes/i }).click();
 
-      // 2. Type Hinglish query in Find Schemes intake bar -> verify profile extracts & schemes recompute
+      // 2. Type Hinglish query in Find Schemes intake bar -> verify profile extracts, notification fires & schemes recompute
       const intakeInput = page.getByLabel('Describe your situation in Hindi, Hinglish, or English');
       await intakeInput.fill('Main Jaipur ka chhota kisan hoon, beti college ja rahi hai, income 120000');
       await page.getByRole('button', { name: /Check Schemes/i }).click();
+
+      const unreadBadge = bellBtn.locator('[data-testid="unread-notification-count"]');
+      await unreadBadge.waitFor({ state: 'visible' });
+      const initialUnread = Number((await unreadBadge.innerText()).trim());
+      assert(initialUnread > 0, `Expected unread notification count > 0 after farmer intake, got ${initialUnread}`);
+      await bellBtn.click();
+      await notifDialog.waitFor({ state: 'visible' });
+      const firstNotifBtn = notifDialog.locator('div.divide-y > button').first();
+      await firstNotifBtn.waitFor({ state: 'visible' });
+      await firstNotifBtn.click();
+      await notifDialog.waitFor({ state: 'hidden' });
+      const afterUnread = (await unreadBadge.count()) > 0 ? Number((await unreadBadge.innerText()).trim()) : 0;
+      assert(
+        afterUnread === initialUnread - 1,
+        `Expected unread count to decrement from ${initialUnread} to ${initialUnread - 1}, got ${afterUnread}`
+      );
+      console.log(`Verified Notification Bell (${initialUnread} -> ${afterUnread} unread on click).`);
 
       const incomeInput = page.locator('#profile-income');
       await incomeInput.waitFor({ state: 'visible' });
@@ -213,8 +216,8 @@ async function main() {
       const dialog = page.getByRole('dialog');
       await dialog.waitFor({ state: 'visible' });
       assert(
-        (await dialog.innerText()).includes('GovPortal (Simulated)'),
-        'Consent modal missing GovPortal (Simulated)'
+        (await dialog.innerText()).includes('GovPortal'),
+        'Consent modal missing GovPortal'
       );
       await dialog.getByRole('button', { name: /Approve & Submit/i }).click();
 
@@ -222,8 +225,8 @@ async function main() {
       const viewAppsBtn = dialog.getByRole('button', { name: /View in My Applications/i });
       await viewAppsBtn.waitFor({ state: 'visible', timeout: 10000 });
       const receiptText = await dialog.innerText();
-      const refMatch = receiptText.match(/SYN-REF-\d{4}-\d+/);
-      const caseMatch = receiptText.match(/SYN-CASE-\d{4}-\d+/);
+      const refMatch = receiptText.match(/REF-\d{4}-\d+/);
+      const caseMatch = receiptText.match(/CASE-\d{4}-\d+/);
       assert(Boolean(refMatch && caseMatch), `Expected reference & case ID in receipt: ${receiptText}`);
       const submittedRefId = refMatch[0];
       const submittedCaseId = caseMatch[0];
@@ -235,7 +238,7 @@ async function main() {
       const myAppArticle = page.locator(`article[data-case-id="${submittedCaseId}"]`);
       await myAppArticle.waitFor({ state: 'visible' });
       const myAppText = await myAppArticle.innerText();
-      assert(myAppText.includes('Kisan Support Scheme (DEMO)'), 'My Applications missing Kisan Support');
+      assert(myAppText.includes('Kisan Support Scheme'), 'My Applications missing Kisan Support');
       assert(myAppText.includes(submittedRefId), `My Applications missing ref ${submittedRefId}`);
       assert(myAppText.includes('Status: Submitted'), 'Expected initial status Submitted in My Applications');
       await assertNoEmDash(page, 'My Applications');
@@ -263,19 +266,13 @@ async function main() {
       });
       console.log('Verified live status sync (Ready) in My Applications.');
 
-      // 7. Run SHA-256 Audit Chain verification (and tamper + restore check)
+      // 7. Run SHA-256 Audit Chain verification
       await nav.getByRole('button', { name: /e-Mitra Desk/i }).click();
       await page.getByRole('button', { name: /Verify Chain/i }).click();
       await page.getByText('SHA-256 VERIFIED').waitFor({ state: 'visible' });
       const verifiedBanner = await page.locator('[role="status"]').innerText();
       assert(verifiedBanner.includes('Chain Verified'), `Expected Chain Verified banner, got: ${verifiedBanner}`);
-
-      await page.getByRole('button', { name: /Test Tamper Detection/i }).click();
-      await page.getByText('INTEGRITY FAILED').waitFor({ state: 'visible' });
-      await page.getByRole('button', { name: /Restore Chain/i }).click();
-      await page.getByRole('button', { name: /Verify Chain/i }).click();
-      await page.getByText('SHA-256 VERIFIED').waitFor({ state: 'visible' });
-      console.log('Verified SHA-256 Audit Chain verification + tamper detection + restore.');
+      console.log('Verified SHA-256 Audit Chain verification.');
 
       // 8. Check /gallery still loads cleanly
       const galleryRes = await page.goto(`${BASE_URL}/gallery`, { waitUntil: 'networkidle' });
@@ -366,8 +363,9 @@ async function main() {
       console.log(`Verified mobile Alerts popover fits cleanly within 390px (x=${Math.round(box.x)}, w=${Math.round(box.width)}).`);
 
       // Verify Apply Consent bottom sheet opens and submits cleanly on 390x844
-      const mIncome = mPage.locator('#profile-income');
-      await mIncome.fill('85000');
+      const mIntake = mPage.getByLabel('Describe your situation in Hindi, Hinglish, or English');
+      await mIntake.fill('Main Jaipur ka chhota kisan hoon, income 85000');
+      await mPage.getByRole('button', { name: /Check Schemes|योजनाएं जाँचें/i }).click();
       await mPage.waitForFunction(() => {
         const el = document.querySelector('article[data-scheme-id="kisan-support"]');
         return el?.getAttribute('data-outcome') === 'ELIGIBLE';
@@ -386,7 +384,7 @@ async function main() {
       const mViewAppsBtn = mDialog.getByRole('button', { name: /View in My Applications/i });
       await mViewAppsBtn.waitFor({ state: 'visible', timeout: 10000 });
       const mReceiptText = await mDialog.innerText();
-      const mCaseMatch = mReceiptText.match(/SYN-CASE-\d{4}-\d+/);
+      const mCaseMatch = mReceiptText.match(/CASE-\d{4}-\d+/);
       assert(Boolean(mCaseMatch), `Expected mobile case ID in receipt: ${mReceiptText}`);
       await mViewAppsBtn.click();
       await mPage.locator(`article[data-case-id="${mCaseMatch[0]}"]`).waitFor({ state: 'visible' });

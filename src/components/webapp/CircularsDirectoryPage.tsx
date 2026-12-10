@@ -81,7 +81,7 @@ export const CircularsDirectoryPage: React.FC<CircularsDirectoryPageProps> = ({
           <div className="max-w-3xl min-w-0">
             <div className="flex items-center gap-2 text-xs font-semibold text-primary mb-1.5">
               <Scale className="w-4 h-4 shrink-0" />
-              <span>Policy Precedence &amp; Source Directory (DEMO)</span>
+              <span>Policy Precedence &amp; Source Directory</span>
             </div>
             <h1 className="font-display text-xl sm:text-3xl font-extrabold text-ink tracking-tight">
               {titleText}
@@ -360,7 +360,7 @@ export const CircularsDirectoryPage: React.FC<CircularsDirectoryPageProps> = ({
             <BookOpen className="w-5 h-5 text-primary shrink-0 mt-0.5 sm:mt-0" />
             <div className="min-w-0">
               <h2 className="font-display text-base sm:text-lg font-extrabold text-ink">
-                All 8 Published Schemes &amp; Policy Sources (DEMO)
+                All 8 Published Schemes &amp; Policy Sources
               </h2>
               <p className="text-xs text-ink-muted">
                 Live check for {profile.name} ({profile.district}, income {incomeDisplay})
