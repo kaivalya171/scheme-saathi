@@ -1,0 +1,93 @@
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
+@import "@fontsource/plus-jakarta-sans/800.css";
+@import "@fontsource/noto-sans-devanagari/400.css";
+@import "@fontsource/noto-sans-devanagari/500.css";
+@import "@fontsource/noto-sans-devanagari/600.css";
+@import "@fontsource/noto-sans-devanagari/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/600.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-canvas: #F6F2EA;
+  --bg-surface: #FFFFFF;
+  --bg-surface-warm: #FCF8F0;
+  --text-ink: #0E1B24;
+  --text-muted: #3E5260;
+
+  /* Rich Civic Palette */
+  --color-primary: #0D5265;
+  --color-primary-dark: #073847;
+  --color-primary-soft: #E3F2F6;
+
+  --color-saffron: #D96B08;
+  --color-saffron-dark: #9A4204;
+  --color-saffron-soft: #FEF1DF;
+
+  --color-verified: #116D3F;
+  --color-verified-soft: #E3F5EB;
+
+  --color-conflict: #C83E1B;
+  --color-conflict-soft: #FDECE7;
+
+  /* LLM vs Deterministic Rule Engine Visual Language */
+  --color-llm: #4338CA;
+  --color-llm-soft: #EAE9FE;
+
+  --color-rule: #0D5265;
+  --color-rule-soft: #E0F1F5;
+
+  --border-subtle: #DED5C7;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: Inter, "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-ink);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: "Plus Jakarta Sans", "Noto Sans Devanagari", Inter, sans-serif;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Deterministic screenshot mode (?shot=1) */
+html.shot-mode *,
+html.shot-mode *::before,
+html.shot-mode *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+html.shot-mode ::-webkit-scrollbar {
+  display: none !important;
+}
+
+html.shot-mode {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
