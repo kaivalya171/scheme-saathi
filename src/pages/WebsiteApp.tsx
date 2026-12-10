@@ -375,8 +375,8 @@ const WebsiteShell: React.FC = () => {
         {activeTab === 'operator' && <OperatorPortalPage />}
       </main>
 
-      {/* Clean Civic Footer */}
-      <footer className="border-t border-border bg-white/85 mt-6 md:mt-8 mb-16 md:mb-0 print:hidden">
+      {/* Clean Civic Footer (hidden on mobile where sticky bottom nav anchors viewport) */}
+      <footer className="hidden md:block border-t border-border bg-white/85 mt-8 print:hidden">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-ink-muted">
           <div className="font-display font-bold text-ink">
             Scheme Saathi (योजना साथी) · Citizen Welfare &amp; e-Mitra Portal

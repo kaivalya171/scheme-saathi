@@ -118,6 +118,8 @@ export const SchemeFinderPage: React.FC<SchemeFinderPageProps> = ({
   const [filter, setFilter] = useState<OutcomeFilter>('ALL');
   const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>({});
   const [inlineInputs, setInlineInputs] = useState<Record<string, string>>({});
+  const [inlineOpen, setInlineOpen] = useState<Record<string, boolean>>({});
+  const [mobileProfileOpen, setMobileProfileOpen] = useState<boolean>(false);
   const [applyTarget, setApplyTarget] = useState<EvaluatedSchemeResult | null>(null);
   const [recentAppBanner, setRecentAppBanner] = useState<SubmittedApplication | null>(null);
 
@@ -414,9 +416,28 @@ export const SchemeFinderPage: React.FC<SchemeFinderPageProps> = ({
         </form>
       </section>
 
-      {/* 2. Clean Editable Citizen Profile Strip */}
-      <section className="rounded-card bg-white border border-border p-4 sm:p-5 shadow-card space-y-4 min-w-0">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/70">
+      {/* 2. Clean Editable Citizen Profile Strip (Compact 1-row bar on mobile, expanded grid on sm+) */}
+      <section className="rounded-card bg-white border border-border p-3.5 sm:p-5 shadow-card space-y-3 sm:space-y-4 min-w-0">
+        {/* Mobile 1-line summary bar */}
+        <div className="flex sm:hidden items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold text-ink-muted">Active Household</p>
+            <p className="font-display font-bold text-sm text-ink truncate">
+              {profile.name || 'Citizen'} · {profile.district || 'Rajasthan'} ·{' '}
+              {profile.annualIncome !== null ? formatINR(profile.annualIncome) : 'Income pending'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setMobileProfileOpen((prev) => !prev)}
+            className="min-h-[38px] px-3 py-1.5 rounded-lg border border-border bg-surface-warm text-xs font-bold text-primary shrink-0"
+          >
+            {mobileProfileOpen ? 'Done' : 'Edit'}
+          </button>
+        </div>
+
+        <div className={`${mobileProfileOpen ? 'block space-y-3 pt-2 border-t border-border/70' : 'hidden'} sm:block sm:space-y-4`}>
+        <div className="hidden sm:flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/70">
           <div className="min-w-0">
             <h2 className="font-display font-bold text-base sm:text-lg text-ink break-words">
               Household Details{profile.name ? `: ${profile.name}` : ''}
@@ -437,7 +458,7 @@ export const SchemeFinderPage: React.FC<SchemeFinderPageProps> = ({
               className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-border bg-canvas text-ink-muted hover:text-ink"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Clear Form</span>
+              <span>Reset Default</span>
             </button>
           </div>
         </div>
@@ -585,6 +606,7 @@ export const SchemeFinderPage: React.FC<SchemeFinderPageProps> = ({
             />
           </label>
         </div>
+        </div>
       </section>
 
       {/* Stale Brochure Warning Banner */}
@@ -663,9 +685,10 @@ export const SchemeFinderPage: React.FC<SchemeFinderPageProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4 items-start">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4 items-stretch">
           {filteredSchemes.map((scheme) => {
             const isExpanded = Boolean(expandedCards[scheme.id]);
+            const isInlineOpen = Boolean(inlineOpen[scheme.id]);
             const borderAccent =
               scheme.outcome === 'ELIGIBLE'
                 ? 'border-l-4 border-l-verified border-border'
@@ -679,24 +702,24 @@ export const SchemeFinderPage: React.FC<SchemeFinderPageProps> = ({
               scheme.outcome === 'ELIGIBLE'
                 ? {
                     label: 'Eligible',
-                    icon: <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />,
+                    icon: <CheckCircle2 className="w-3 h-3 shrink-0" />,
                     cls: 'bg-verified text-white',
                   }
                 : scheme.outcome === 'NEEDS_INFO'
                 ? {
                     label: 'Needs Info',
-                    icon: <HelpCircle className="w-3.5 h-3.5 shrink-0" />,
+                    icon: <HelpCircle className="w-3 h-3 shrink-0" />,
                     cls: 'bg-saffron text-white',
                   }
                 : scheme.outcome === 'SOURCE_CONFLICT'
                 ? {
                     label: 'Conflict',
-                    icon: <GitCompareArrows className="w-3.5 h-3.5 shrink-0" />,
+                    icon: <GitCompareArrows className="w-3 h-3 shrink-0" />,
                     cls: 'bg-conflict text-white',
                   }
                 : {
                     label: 'Not Matched',
-                    icon: <MinusCircle className="w-3.5 h-3.5 shrink-0" />,
+                    icon: <MinusCircle className="w-3 h-3 shrink-0" />,
                     cls: 'bg-slate-700 text-white',
                   };
 
@@ -705,144 +728,156 @@ export const SchemeFinderPage: React.FC<SchemeFinderPageProps> = ({
                 key={scheme.id}
                 data-scheme-id={scheme.id}
                 data-outcome={scheme.outcome}
-                className={`rounded-card bg-white border ${borderAccent} p-3 sm:p-4 shadow-card flex flex-col gap-2.5 min-w-0`}
+                className={`h-full rounded-card bg-white border ${borderAccent} p-3 sm:p-4 shadow-card flex flex-col justify-between gap-2.5 min-w-0`}
               >
-                {/* Compact Outcome Pill + Benefit */}
-                <div className="flex flex-wrap items-center justify-between gap-1.5">
-                  <span
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold ${pillConfig.cls}`}
-                  >
-                    {pillConfig.icon}
-                    <span>{pillConfig.label}</span>
-                  </span>
-                  <span className="font-mono font-bold text-[11px] sm:text-xs text-primary-dark">
-                    {scheme.benefitSummary.replace(' (Synthetic)', '')}
-                  </span>
-                </div>
+                <div className="space-y-1.5 min-w-0">
+                  {/* Compact Outcome Pill + Benefit */}
+                  <div className="flex flex-wrap items-center justify-between gap-1">
+                    <span
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${pillConfig.cls}`}
+                    >
+                      {pillConfig.icon}
+                      <span>{pillConfig.label}</span>
+                    </span>
+                    <span className="font-mono font-bold text-[11px] sm:text-xs text-primary-dark">
+                      {scheme.benefitSummary.replace(' (Synthetic)', '')}
+                    </span>
+                  </div>
 
-                {/* Scheme Title + 1 Concise Key Line */}
-                <div className="min-w-0">
-                  <h3 className="font-display font-bold text-[13.5px] sm:text-base text-ink leading-snug break-words">
+                  {/* Scheme Title + Clean Short Status Line */}
+                  <h3 className="font-display font-bold text-[13px] sm:text-[15px] text-ink leading-snug break-words">
                     {scheme.name.replace(' (DEMO)', '')}
                   </h3>
-                  <p className="text-[11.5px] sm:text-xs text-ink-muted mt-1 leading-snug line-clamp-2 break-words">
-                    {scheme.ruleExplanation}
+                  <p className="text-[11px] sm:text-xs text-ink-muted leading-snug break-words">
+                    {scheme.outcome === 'NEEDS_INFO' && scheme.missingFieldLabel
+                      ? `Needs: ${scheme.missingFieldLabel}`
+                      : scheme.statusLine}
                   </p>
+
+                  {scheme.staleBrochureNote && (
+                    <p className="text-[10.5px] text-conflict font-semibold leading-snug">
+                      Stale Brochure mode active
+                    </p>
+                  )}
+
+                  {/* Inline Missing Info Drawer (Only opens when Add Info is clicked!) */}
+                  {isInlineOpen && scheme.outcome === 'NEEDS_INFO' && scheme.missingFieldKey && (
+                    <div className="mt-1 border-l-2 border-saffron bg-saffron-soft/75 pl-2 pr-2 py-2 space-y-1.5 rounded-r-lg">
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5">
+                        <input
+                          type="number"
+                          step={scheme.missingFieldKey === 'landHectares' ? '0.1' : '1'}
+                          min={0}
+                          aria-label={`Supply ${scheme.missingFieldLabel} for ${scheme.name}`}
+                          placeholder={
+                            scheme.missingFieldKey === 'landHectares'
+                              ? 'e.g. 1.4 ha'
+                              : scheme.missingFieldKey === 'annualIncome'
+                              ? 'e.g. 90000'
+                              : 'e.g. 62 yrs'
+                          }
+                          value={inlineInputs[scheme.id] ?? ''}
+                          onChange={(e) =>
+                            setInlineInputs((prev) => ({
+                              ...prev,
+                              [scheme.id]: e.target.value,
+                            }))
+                          }
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              handleInlineSupplySubmit(scheme);
+                            }
+                          }}
+                          className="w-full min-w-0 min-h-[38px] px-2 py-1 rounded-lg border border-saffron/50 bg-white text-base sm:text-xs font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-saffron"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleInlineSupplySubmit(scheme)}
+                          className="w-full sm:w-auto min-h-[38px] px-3 py-1.5 rounded-lg bg-saffron hover:bg-saffron-dark text-white font-display font-bold text-xs transition-colors shrink-0"
+                        >
+                          Check
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
-                {/* Stale Brochure Warning Note if present */}
-                {scheme.staleBrochureNote && (
-                  <p className="border-l-2 border-conflict pl-2 text-[11px] text-conflict font-medium leading-snug">
-                    {scheme.staleBrochureNote}
-                  </p>
-                )}
+                {/* Uniform Card Action Footer */}
+                <div className="pt-2 border-t border-border/60 space-y-2 mt-auto">
+                  <div className="flex items-center justify-between gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => toggleExpand(scheme.id)}
+                      aria-expanded={isExpanded}
+                      className="min-h-[34px] inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:text-primary-dark"
+                    >
+                      {isExpanded ? (
+                        <ChevronUp className="w-3.5 h-3.5 shrink-0" />
+                      ) : (
+                        <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+                      )}
+                      <span>
+                        {isExpanded
+                          ? 'Hide'
+                          : scheme.outcome === 'NOT_CURRENTLY_MATCHED'
+                          ? 'Why not?'
+                          : 'Details'}
+                      </span>
+                    </button>
 
-                {/* Inline "Supply Missing Info" right on NEEDS_INFO cards */}
-                {scheme.outcome === 'NEEDS_INFO' && scheme.missingFieldKey && (
-                  <div className="border-l-2 border-saffron bg-saffron-soft/65 pl-2.5 pr-2 py-2 space-y-1.5 rounded-r-lg">
-                    <div className="text-[11px] font-bold text-saffron-dark leading-tight">
-                      Add {scheme.missingFieldLabel}
-                    </div>
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5">
-                      <input
-                        type="number"
-                        step={scheme.missingFieldKey === 'landHectares' ? '0.1' : '1'}
-                        min={0}
-                        aria-label={`Supply ${scheme.missingFieldLabel} for ${scheme.name}`}
-                        placeholder={
-                          scheme.missingFieldKey === 'landHectares'
-                            ? 'e.g. 1.4 ha'
-                            : scheme.missingFieldKey === 'annualIncome'
-                            ? 'e.g. 90000'
-                            : 'e.g. 62 yrs'
-                        }
-                        value={inlineInputs[scheme.id] ?? ''}
-                        onChange={(e) =>
-                          setInlineInputs((prev) => ({
-                            ...prev,
-                            [scheme.id]: e.target.value,
-                          }))
-                        }
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            e.preventDefault();
-                            handleInlineSupplySubmit(scheme);
-                          }
-                        }}
-                        className="w-full min-w-0 min-h-[38px] px-2.5 py-1 rounded-lg border border-saffron/50 bg-white text-base sm:text-xs font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-saffron"
-                      />
+                    {scheme.outcome === 'NEEDS_INFO' && scheme.missingFieldKey && (
                       <button
                         type="button"
-                        onClick={() => handleInlineSupplySubmit(scheme)}
-                        className="w-full sm:w-auto min-h-[38px] px-3 py-1.5 rounded-lg bg-saffron hover:bg-saffron-dark text-white font-display font-bold text-xs transition-colors shrink-0"
+                        onClick={() =>
+                          setInlineOpen((prev) => ({ ...prev, [scheme.id]: !prev[scheme.id] }))
+                        }
+                        className="min-h-[34px] px-2.5 py-1 rounded-lg bg-saffron text-white text-[11px] font-bold hover:bg-saffron-dark transition-colors"
                       >
-                        Check
+                        {isInlineOpen ? 'Close' : 'Add Info'}
                       </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* Expandable Details + Direct Action */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/60">
-                  <button
-                    type="button"
-                    onClick={() => toggleExpand(scheme.id)}
-                    aria-expanded={isExpanded}
-                    className="min-h-[36px] inline-flex items-center gap-1 text-[11.5px] font-bold text-primary hover:text-primary-dark"
-                  >
-                    {isExpanded ? (
-                      <ChevronUp className="w-3.5 h-3.5 shrink-0" />
-                    ) : (
-                      <ChevronDown className="w-3.5 h-3.5 shrink-0" />
                     )}
-                    <span>{isExpanded ? 'Hide Details' : 'Details'}</span>
-                  </button>
 
-                  {scheme.conflictDocs && onGoToCirculars && (
-                    <button
-                      type="button"
-                      onClick={onGoToCirculars}
-                      className="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border bg-surface-warm text-ink text-[11px] font-semibold hover:bg-white transition-colors"
-                    >
-                      <ExternalLink className="w-3 h-3 shrink-0" />
-                      <span>Compare</span>
-                    </button>
-                  )}
+                    {scheme.conflictDocs && onGoToCirculars && (
+                      <button
+                        type="button"
+                        onClick={onGoToCirculars}
+                        className="min-h-[34px] inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-border bg-surface-warm text-ink text-[11px] font-semibold hover:bg-white transition-colors"
+                      >
+                        <ExternalLink className="w-3 h-3 shrink-0" />
+                        <span>Compare</span>
+                      </button>
+                    )}
 
-                  {scheme.outcome === 'ELIGIBLE' && (
-                    <button
-                      type="button"
-                      onClick={() => setApplyTarget(scheme)}
-                      className="w-full sm:w-auto min-h-[40px] inline-flex items-center justify-center gap-1 px-3.5 py-1.5 rounded-xl bg-verified hover:bg-[#0d5832] text-white font-display font-bold text-xs shadow-sm transition-colors"
-                    >
-                      <span>Proceed to Apply</span>
-                      <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-                    </button>
+                    {scheme.outcome === 'ELIGIBLE' && (
+                      <button
+                        type="button"
+                        onClick={() => setApplyTarget(scheme)}
+                        aria-label={`Proceed to Apply for ${scheme.name}`}
+                        className="min-h-[36px] inline-flex items-center justify-center gap-1 px-3 py-1 rounded-lg bg-verified hover:bg-[#0d5832] text-white font-display font-bold text-[11.5px] shadow-sm transition-colors"
+                      >
+                        <span className="sm:hidden">Apply</span>
+                        <span className="hidden sm:inline">Proceed to Apply</span>
+                        <ArrowRight className="w-3 h-3 shrink-0" />
+                      </button>
+                    )}
+                  </div>
+
+                  {isExpanded && (
+                    <div className="pt-2 border-t border-border/60 space-y-1.5 text-[11px] leading-relaxed">
+                      <p className="text-ink break-words">{scheme.ruleExplanation}</p>
+                      <p className="text-ink-muted break-words">
+                        <strong className="text-ink">Change this:</strong> {scheme.whatWouldChangeThis}
+                      </p>
+                      <p className="text-ink-muted break-words">
+                        <strong className="text-ink">Docs:</strong> {scheme.requiredDocs.join(', ')}
+                      </p>
+                      <div className="pt-0.5">
+                        <ProvenanceChip provenance={scheme.provenance} />
+                      </div>
+                    </div>
                   )}
                 </div>
-
-                {isExpanded && (
-                  <div className="pt-2 border-t border-border/60 space-y-2 text-[11.5px] leading-relaxed">
-                    <p className="text-ink-muted">
-                      {scheme.department} · {scheme.summary}
-                    </p>
-                    <p className="text-ink break-words">
-                      <strong>What Would Change This:</strong> {scheme.whatWouldChangeThis}
-                    </p>
-                    <p className="text-ink-muted break-words">
-                      <strong className="text-ink">Docs:</strong> {scheme.requiredDocs.join(', ')}
-                    </p>
-                    {scheme.conflictDocs && (
-                      <p className="text-conflict font-medium">
-                        Conflict: {scheme.conflictDocs.brochureSourceLabel} vs{' '}
-                        {scheme.conflictDocs.circularSourceLabel}
-                      </p>
-                    )}
-                    <div className="pt-0.5">
-                      <ProvenanceChip provenance={scheme.provenance} />
-                    </div>
-                  </div>
-                )}
               </article>
             );
           })}

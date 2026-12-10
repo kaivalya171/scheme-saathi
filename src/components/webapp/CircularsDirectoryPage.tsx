@@ -208,15 +208,15 @@ export const CircularsDirectoryPage: React.FC<CircularsDirectoryPageProps> = ({
               Clause <span className="font-mono font-semibold text-primary">{CONFLICT_COMPARISON.clauseId}</span> · Comparing outreach booklet vs department circular for income {incomeDisplay}
             </p>
           </div>
-          <label className="touch-target inline-flex items-center justify-center sm:justify-start gap-2 cursor-pointer select-none px-3 py-2 rounded-lg bg-surface-warm border border-border text-xs font-bold w-full sm:w-auto shrink-0">
-            <input
-              type="checkbox"
-              checked={useStaleBrochure}
-              onChange={(e) => setUseStaleBrochure(e.target.checked)}
-              className="w-4 h-4 accent-saffron rounded"
-            />
-            <span>Simulate Stale Brochure</span>
-          </label>
+          <span
+            className={`px-3 py-1 rounded-full font-mono text-[11px] font-bold shrink-0 ${
+              useStaleBrochure
+                ? 'bg-saffron-soft text-saffron-dark border border-saffron/40'
+                : 'bg-verified-soft text-verified border border-verified/30'
+            }`}
+          >
+            {useStaleBrochure ? 'Previewing Rank 3 Brochure' : 'Rank 2 Circular Controlling'}
+          </span>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-border">

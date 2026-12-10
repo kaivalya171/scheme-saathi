@@ -10,6 +10,7 @@ import React, {
 import {
   ActorType,
   CitizenProfile,
+  DEFAULT_CITIZEN_PROFILE,
   DEMO_SCHEMES_CATALOG,
   EvaluatedSchemeResult,
   Language,
@@ -21,13 +22,14 @@ import {
   formatINR,
   parseCitizenUtterance,
   sha256Hex,
+  sha256HexSync,
 } from '../engine/eligibilityEngine';
 
-export const WEBSITE_STORAGE_KEY = 'scheme_saathi_v2';
+export const WEBSITE_STORAGE_KEY = 'scheme_saathi_v4';
 export const AUDIT_GENESIS_HASH = `0x${'0'.repeat(64)}`;
 export const PORTAL_MAX_FILE_BYTES = 2 * 1024 * 1024; // 2 MB portal limit
 
-const CLEAN_CITIZEN_PROFILE: CitizenProfile = {
+export const CLEAN_CITIZEN_PROFILE: CitizenProfile = {
   name: '',
   maskedId: '',
   district: '',
@@ -187,15 +189,309 @@ export function canonicalAuditPayload(entry: {
 }
 
 function buildInitialDocuments(): WebsiteDocument[] {
-  return [];
+  return [
+    {
+      id: 'doc-income',
+      name: {
+        hinglish: 'Aay Praman Patra (Income Certificate)',
+        hi: 'आय प्रमाण पत्र',
+        en: 'Income Certificate (Tehsil)',
+      },
+      docType: 'income',
+      source: 'e-Mitra Counter',
+      status: 'expired',
+      fileName: 'income_cert_tehsil_2024.pdf',
+      fileSizeBytes: 842 * 1024,
+      ocrConfidence: 0.88,
+      ocrExtractedText: 'Ramesh Kumar · ₹1,20,000/yr · Valid till 31 Mar 2025 (Synthetic)',
+      issuedDate: '01 Apr 2024',
+      expiryDate: '31 Mar 2025',
+      alertTitle: 'Expired on 31 Mar 2025 (Synthetic)',
+      alertDetail: 'Renew at nearest e-Mitra Kendra or upload a fresh certificate.',
+      actionStep: 'Step #1: Renew Income Certificate at e-Mitra Counter.',
+    },
+    {
+      id: 'doc-admission',
+      name: {
+        hinglish: 'College Admission Fee Receipt',
+        hi: 'कॉलेज प्रवेश शुल्क रसीद',
+        en: 'College Admission Fee Receipt',
+      },
+      docType: 'admission',
+      source: 'Device Upload',
+      status: 'compressed',
+      fileName: 'college_fee_receipt_ba1.pdf',
+      fileSizeBytes: 1.4 * 1024 * 1024,
+      compressedFromBytes: 6.8 * 1024 * 1024,
+      ocrConfidence: 0.94,
+      ocrExtractedText: 'Priya Kumari · B.A. Year 1 · Govt. Girls College Jaipur (Synthetic)',
+      issuedDate: '14 Jul 2025',
+    },
+    {
+      id: 'doc-ration',
+      name: {
+        hinglish: 'Jan Aadhaar / Ration Card',
+        hi: 'जन आधार / राशन कार्ड',
+        en: 'Jan Aadhaar / Ration Card',
+      },
+      docType: 'ration',
+      source: 'DigiLocker',
+      status: 'mismatch',
+      fileName: 'jan_aadhaar_ekyc.pdf',
+      fileSizeBytes: 420 * 1024,
+      ocrConfidence: 0.92,
+      ocrExtractedText: 'Name read: "Ramesh Kr." vs Profile: "Ramesh Kumar" (Synthetic)',
+      alertTitle: 'Minor name variation flagged',
+      alertDetail: 'Edit OCR text below to match citizen profile.',
+    },
+    {
+      id: 'doc-aadhaar',
+      name: {
+        hinglish: 'Citizen Aadhaar (Masked e-KYC)',
+        hi: 'नागरिक आधार (मास्क्ड)',
+        en: 'Citizen Aadhaar (Masked e-KYC)',
+      },
+      docType: 'aadhaar',
+      source: 'DigiLocker',
+      status: 'verified',
+      fileName: 'aadhaar_masked_4471.pdf',
+      fileSizeBytes: 310 * 1024,
+      ocrConfidence: 0.99,
+      ocrExtractedText: 'ID: XXXX-XXXX-4471 · Jaipur Rural · Legible',
+    },
+  ];
 }
 
 function buildInitialApplications(): SubmittedApplication[] {
-  return [];
+  return [
+    {
+      caseId: 'CASE-2026-0419',
+      referenceId: 'REF-2026-8841',
+      schemeId: 'vidya-setu',
+      schemeName: 'Vidya Setu Girls College Grant (DEMO)',
+      benefitSummary: '₹18,000 / year (Synthetic)',
+      clauseId: 'DEMO-VS-1.4',
+      ruleOutcome: 'ELIGIBLE',
+      citizenName: 'Ramesh K.',
+      maskedId: 'XXXX-XXXX-4471',
+      district: 'Jaipur (Rural)',
+      ageCategory: 'Farmer · Age 44 · OBC',
+      annualIncome: 120000,
+      submittedAt: '10:14:12',
+      status: 'In process',
+      consentToken: 'CNS-9914-OK',
+      idempotencyKey: 'IDEM-4471-VS01',
+      consentMethod: 'tap',
+      attachedDocIds: ['doc-income', 'doc-admission', 'doc-aadhaar'],
+      verifiedDocIds: ['doc-admission', 'doc-aadhaar'],
+      escalatedToTehsil: false,
+      alerts: [{ label: 'Income Cert EXPIRED', severity: 'saffron' }],
+      deadlineReminder: 'Submit renewed income certificate by 30 Jul 2026 (Synthetic).',
+      timeline: [
+        {
+          id: 't1',
+          time: '10:14:02',
+          state: 'error',
+          title: '503 Service Unavailable on GovPortal (Simulated)',
+          detail: 'Gateway timed out after 8s.',
+          badge: 'RETRY QUEUED',
+        },
+        {
+          id: 't2',
+          time: '10:14:09',
+          state: 'retry',
+          title: 'Retried with same idempotency key (no duplicate)',
+          detail: 'Key: IDEM-4471-VS01 · Token: CNS-9914-OK',
+          badge: 'IDEMPOTENT',
+        },
+        {
+          id: 't3',
+          time: '10:14:12',
+          state: 'success',
+          title: 'Submitted to GovPortal (Simulated)',
+          detail: 'Reference: REF-2026-8841',
+          badge: 'VERIFIED',
+        },
+      ],
+    },
+    {
+      caseId: 'CASE-2026-0420',
+      referenceId: 'REF-2026-7410',
+      schemeId: 'vriddha-widow-pension',
+      schemeName: 'Samajik Suraksha Pension Top-Up (DEMO)',
+      benefitSummary: '₹14,400 / year (Synthetic)',
+      clauseId: 'DEMO-SS-5.1',
+      ruleOutcome: 'ELIGIBLE',
+      citizenName: 'Sunita D.',
+      maskedId: 'XXXX-XXXX-8192',
+      district: 'Sanganer, Jaipur',
+      ageCategory: 'Widow / Senior · Age 62 · General',
+      annualIncome: 72000,
+      submittedAt: '09:48:05',
+      status: 'Submitted',
+      consentToken: 'CNS-8192-OK',
+      idempotencyKey: 'IDEM-8192-SS01',
+      consentMethod: 'voice',
+      attachedDocIds: ['doc-aadhaar'],
+      verifiedDocIds: ['doc-aadhaar'],
+      escalatedToTehsil: false,
+      alerts: [{ label: 'Ready for e-KYC check', severity: 'info' }],
+      timeline: [
+        {
+          id: 't4',
+          time: '09:48:05',
+          state: 'success',
+          title: 'Submitted to GovPortal (Simulated)',
+          detail: 'Reference: REF-2026-7410',
+          badge: 'VERIFIED',
+        },
+      ],
+    {
+      caseId: 'CASE-2026-0418',
+      referenceId: 'REF-2026-6104',
+      schemeId: 'yuva-kaushal-stipend',
+      schemeName: 'Yuva Kaushal Training Stipend (DEMO)',
+      benefitSummary: '₹4,500 / month (Synthetic)',
+      clauseId: 'DEMO-YK-7.2',
+      ruleOutcome: 'ELIGIBLE',
+      citizenName: 'Kavita S.',
+      maskedId: 'XXXX-XXXX-6610',
+      district: 'Bassi, Jaipur',
+      ageCategory: 'Student · Age 20 · SC/ST',
+      annualIncome: 95000,
+      submittedAt: '09:15:40',
+      status: 'Ready',
+      consentToken: 'CNS-6610-OK',
+      idempotencyKey: 'IDEM-6610-YK01',
+      consentMethod: 'tap',
+      attachedDocIds: ['doc-aadhaar', 'doc-admission'],
+      verifiedDocIds: ['doc-aadhaar', 'doc-admission'],
+      escalatedToTehsil: false,
+      alerts: [{ label: 'Ready at Counter', severity: 'info' }],
+      timeline: [
+        {
+          id: 't5',
+          time: '09:15:40',
+          state: 'success',
+          title: 'Submitted to GovPortal (Simulated)',
+          detail: 'Reference: REF-2026-6104',
+          badge: 'VERIFIED',
+        },
+      ],
+    },
+    {
+      caseId: 'CASE-2026-0417',
+      referenceId: 'REF-2026-5298',
+      schemeId: 'gramin-hostel',
+      schemeName: 'Gramin Hostel & Books Stipend (DEMO)',
+      benefitSummary: '₹12,000 / year (Synthetic)',
+      clauseId: 'DEMO-GH-4.0',
+      ruleOutcome: 'SOURCE_CONFLICT',
+      citizenName: 'Mahesh P.',
+      maskedId: 'XXXX-XXXX-3056',
+      district: 'Chomu, Jaipur',
+      ageCategory: 'Artisan · Age 38 · OBC',
+      annualIncome: 110000,
+      submittedAt: '08:52:19',
+      status: 'In process',
+      consentToken: 'CNS-3056-OK',
+      idempotencyKey: 'IDEM-3056-GH01',
+      consentMethod: 'tap',
+      attachedDocIds: ['doc-ration', 'doc-aadhaar'],
+      verifiedDocIds: ['doc-aadhaar'],
+      escalatedToTehsil: true,
+      escalationNote: 'Two Rank-2 circulars conflict on Chomu rural ward eligibility.',
+      alerts: [{ label: 'Escalated to Tehsil', severity: 'conflict' }],
+      timeline: [
+        {
+          id: 't6',
+          time: '08:52:19',
+          state: 'info',
+          title: 'Escalated to Tehsil Counter',
+          detail: 'Equal-rank policy conflict requires officer sign-off.',
+          badge: 'HUMAN ESCALATION',
+        },
+      ],
+    },
+  ];
 }
 
 function buildInitialAuditLog(): WebsiteAuditEntry[] {
-  return [];
+  const seedSpecs: {
+    seq: number;
+    timestamp: string;
+    time: string;
+    actor: string;
+    actorType: ActorType;
+    action: string;
+  }[] = [
+    {
+      seq: 1,
+      timestamp: '2026-12-10T04:38:11.000Z',
+      time: '10:08:11',
+      actor: 'Intake Agent',
+      actorType: 'LLM',
+      action: 'VOICE_INTAKE_PARSED (Jaipur Rural, Farmer, Daughter College)',
+    },
+    {
+      seq: 2,
+      timestamp: '2026-12-10T04:39:18.000Z',
+      time: '10:09:18',
+      actor: 'Eligibility Engine',
+      actorType: 'RULE',
+      action: 'EVALUATED_8_SCHEMES (2 ELIGIBLE, 1 NEEDS_INFO, 4 NOT_MATCHED, 1 CONFLICT)',
+    },
+    {
+      seq: 3,
+      timestamp: '2026-12-10T04:41:05.000Z',
+      time: '10:11:05',
+      actor: 'Document Agent',
+      actorType: 'LLM',
+      action: 'OCR_PREAUDIT_COMPRESS (6.8 MB -> 1.4 MB, Income Cert Expired Flagged)',
+    },
+    {
+      seq: 4,
+      timestamp: '2026-12-10T04:43:19.000Z',
+      time: '10:13:19',
+      actor: 'Citizen (Ramesh K.)',
+      actorType: 'HUMAN',
+      action: 'CONSENT_TOKEN_SIGNED (CNS-9914-OK)',
+    },
+    {
+      seq: 5,
+      timestamp: '2026-12-10T04:44:12.000Z',
+      time: '10:14:12',
+      actor: 'Tracking Agent',
+      actorType: 'RULE',
+      action: 'PORTAL_503_RETRY_AND_SUBMIT (CASE-2026-0419, REF-2026-8841)',
+    },
+    {
+      seq: 6,
+      timestamp: '2026-12-10T04:46:30.000Z',
+      time: '10:16:30',
+      actor: 'e-Mitra Operator',
+      actorType: 'HUMAN',
+      action: 'CASE_READY_MARKED (CASE-2026-0418, Kavita S.)',
+    },
+  ];
+
+  const entries: WebsiteAuditEntry[] = [];
+  let prevHash = AUDIT_GENESIS_HASH;
+  for (const spec of seedSpecs) {
+    const payloadHash = sha256HexSync(
+      canonicalAuditPayload({
+        seq: spec.seq,
+        timestamp: spec.timestamp,
+        actor: spec.actor,
+        actorType: spec.actorType,
+        action: spec.action,
+        prevHash,
+      })
+    );
+    entries.push({ ...spec, payloadHash, prevHash });
+    prevHash = payloadHash;
+  }
+  return entries;
 }
 
 function getInitialState(): PersistedWebsiteState {
@@ -203,8 +499,8 @@ function getInitialState(): PersistedWebsiteState {
     version: 1,
     language: 'hinglish',
     voiceEnabled: true,
-    profile: CLEAN_CITIZEN_PROFILE,
-    activePresetId: null,
+    profile: DEFAULT_CITIZEN_PROFILE,
+    activePresetId: 'farmer-daughter',
     lastUtterance: '',
     useStaleBrochure: false,
     digilockerOutage: false,
@@ -1084,6 +1380,20 @@ export const WebsiteProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const readSet = new Set(readNotificationIds);
     const list: WebsiteNotification[] = [];
 
+    if (profile.occupation === 'farmer' && profile.district && profile.landHectares === null) {
+      const id = 'notif-profile-land';
+      list.push({
+        id,
+        title: 'Add land area for Krishi Sinchai Input Aid',
+        message:
+          'Enter your cultivable land area in hectares to complete eligibility verification.',
+        kind: 'missing_doc',
+        targetTab: 'finder',
+        timestamp: 'Missing field',
+        read: readSet.has(id),
+      });
+    }
+
     for (const doc of documents) {
       if (doc.status === 'expired') {
         const id = `notif-doc-expired-${doc.id}`;
@@ -1161,20 +1471,6 @@ export const WebsiteProvider: React.FC<{ children: React.ReactNode }> = ({ child
       }
     }
 
-    if (profile.occupation === 'farmer' && profile.district && profile.landHectares === null) {
-      const id = 'notif-profile-land';
-      list.push({
-        id,
-        title: 'Add land area for Krishi Sinchai Input Aid',
-        message:
-          'Enter your cultivable land area in hectares to complete eligibility verification.',
-        kind: 'missing_doc',
-        targetTab: 'finder',
-        timestamp: 'Missing field',
-        read: readSet.has(id),
-      });
-    }
-
     return list;
   }, [applications, documents, profile.district, profile.landHectares, profile.occupation, readNotificationIds]);
 
@@ -1212,8 +1508,8 @@ export const WebsiteProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
     setLanguageState('hinglish');
     setVoiceEnabledState(true);
-    setProfileState(CLEAN_CITIZEN_PROFILE);
-    setActivePresetId(null);
+    setProfileState(DEFAULT_CITIZEN_PROFILE);
+    setActivePresetId('farmer-daughter');
     setLastUtterance('');
     setUseStaleBrochureState(false);
     setDigilockerOutageState(false);
