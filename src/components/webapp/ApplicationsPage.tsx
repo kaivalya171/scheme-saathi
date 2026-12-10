@@ -146,7 +146,7 @@ export const ApplicationsPage: React.FC<ApplicationsPageProps> = ({
           )}
         </section>
       ) : (
-        <section className="space-y-4">
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 items-start">
           {applications.map((app) => {
             const currentIdx = STATUS_ORDER.indexOf(app.status);
             const timelineOpen = Boolean(expandedTimelines[app.caseId]);
@@ -155,136 +155,122 @@ export const ApplicationsPage: React.FC<ApplicationsPageProps> = ({
               <article
                 key={app.caseId}
                 data-case-id={app.caseId}
-                className="rounded-card bg-white border border-border p-4 sm:p-6 shadow-card space-y-4 min-w-0"
+                className="rounded-card bg-white border border-border p-4 shadow-card space-y-3 min-w-0"
               >
                 {/* Top Header Row */}
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                  <div className="space-y-1.5 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-mono font-bold border ${statusBadgeClasses(
-                          app.status
-                        )}`}
-                      >
-                        Status: {app.status}
-                      </span>
-                    </div>
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="space-y-1 min-w-0">
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold border ${statusBadgeClasses(
+                        app.status
+                      )}`}
+                    >
+                      Status: {app.status}
+                    </span>
 
-                    <h2 className="font-display font-bold text-lg sm:text-xl text-ink break-words">
-                      {app.schemeName}
+                    <h2 className="font-display font-bold text-base sm:text-lg text-ink leading-snug break-words">
+                      {app.schemeName.replace(' (DEMO)', '')}
                     </h2>
-                    <p className="text-xs sm:text-sm text-ink-muted break-words">
-                      Applicant: <strong className="text-ink">{app.citizenName}</strong> · {app.district} ·{' '}
-                      <strong className="text-primary-dark">{app.benefitSummary}</strong>
+                    <p className="text-xs text-ink-muted break-words">
+                      Ref: <strong className="font-mono text-primary-dark">{app.referenceId}</strong> ·{' '}
+                      <strong className="text-ink">{app.benefitSummary.replace(' (Synthetic)', '')}</strong>
                     </p>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => setSlipApp(app)}
-                    className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white font-display font-bold text-sm shadow-sm transition-colors shrink-0"
+                    className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-display font-bold text-xs shadow-sm transition-colors shrink-0"
                   >
-                    <Printer className="w-4 h-4 shrink-0" />
+                    <Printer className="w-3.5 h-3.5 shrink-0" />
                     <span>e-Mitra Counter Slip</span>
                   </button>
                 </div>
 
-                {/* Clean Summary Metadata Row */}
-                <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs border-y border-border/70 py-3">
-                  <div className="min-w-0">
-                    <dt className="text-ink-muted">Reference ID</dt>
-                    <dd className="font-mono font-bold text-primary-dark mt-0.5 break-all">
-                      {app.referenceId}
-                    </dd>
-                  </div>
-                  <div className="min-w-0">
-                    <dt className="text-ink-muted">Case ID</dt>
-                    <dd className="font-mono font-bold text-ink mt-0.5 break-all">
-                      {app.caseId}
-                    </dd>
-                  </div>
-                  <div className="min-w-0">
-                    <dt className="text-ink-muted">Submitted</dt>
-                    <dd className="font-semibold text-ink mt-0.5">{app.submittedAt}</dd>
-                  </div>
-                </dl>
-
-                {/* 3-Step Counter Status Stepper */}
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-ink-muted">
-                    <span>Check Status (Counter Progress)</span>
-                    <span className="font-mono text-primary-dark">
-                      {app.verifiedDocIds.length}/{app.attachedDocIds.length} docs verified
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    {STATUS_ORDER.map((step, idx) => {
-                      const reached = idx <= currentIdx;
-                      const isCurrent = idx === currentIdx;
-                      return (
-                        <div
-                          key={step}
-                          className={`rounded-lg border px-3 py-2.5 flex items-center gap-2 text-xs font-bold transition-colors ${
-                            isCurrent
-                              ? step === 'Ready'
-                                ? 'bg-verified-soft border-verified text-verified'
-                                : 'bg-primary-soft border-primary text-primary-dark'
-                              : reached
-                              ? 'bg-verified-soft/45 border-verified/35 text-verified'
-                              : 'bg-surface-warm/50 border-border text-ink-muted opacity-70'
-                          }`}
-                        >
-                          {reached ? (
-                            <CheckCircle2 className="w-4 h-4 shrink-0" />
-                          ) : (
-                            <Clock className="w-4 h-4 shrink-0" />
-                          )}
-                          <span>{step}</span>
-                        </div>
-                      );
-                    })}
-                  </div>
+                {/* Compact Progress Pill Strip */}
+                <div className="grid grid-cols-3 gap-1.5">
+                  {STATUS_ORDER.map((step, idx) => {
+                    const reached = idx <= currentIdx;
+                    const isCurrent = idx === currentIdx;
+                    return (
+                      <div
+                        key={step}
+                        className={`rounded-lg border px-2 py-1.5 flex items-center justify-center gap-1 text-[11px] font-bold transition-colors ${
+                          isCurrent
+                            ? step === 'Ready'
+                              ? 'bg-verified-soft border-verified text-verified'
+                              : 'bg-primary-soft border-primary text-primary-dark'
+                            : reached
+                            ? 'bg-verified-soft/45 border-verified/35 text-verified'
+                            : 'bg-surface-warm/50 border-border text-ink-muted opacity-70'
+                        }`}
+                      >
+                        {reached ? (
+                          <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                        ) : (
+                          <Clock className="w-3.5 h-3.5 shrink-0" />
+                        )}
+                        <span className="truncate">{step}</span>
+                      </div>
+                    );
+                  })}
                 </div>
 
                 {/* Escalation & Deadline Reminders */}
                 {app.escalatedToTehsil && (
-                  <div className="border-l-4 border-conflict bg-conflict-soft/60 px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-conflict rounded-r-lg">
+                  <div className="border-l-4 border-conflict bg-conflict-soft/60 px-3 py-2 flex items-start gap-2 text-xs text-conflict rounded-r-lg">
                     <AlertOctagon className="w-4 h-4 shrink-0 mt-0.5" />
                     <div className="break-words">
-                      <strong>Escalated to Tehsil / District Welfare Counter:</strong>{' '}
+                      <strong>Escalated to Tehsil:</strong>{' '}
                       {app.escalationNote || 'Manual supervisor review requested.'}
                     </div>
                   </div>
                 )}
 
                 {app.deadlineReminder && (
-                  <div className="border-l-4 border-saffron bg-saffron-soft/75 px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-saffron-dark rounded-r-lg">
+                  <div className="border-l-4 border-saffron bg-saffron-soft/75 px-3 py-2 flex items-start gap-2 text-xs text-saffron-dark rounded-r-lg">
                     <BellRing className="w-4 h-4 shrink-0 mt-0.5" />
-                    <span className="break-words">
-                      <strong>Reminder:</strong> {app.deadlineReminder}
-                    </span>
+                    <span className="break-words">{app.deadlineReminder}</span>
                   </div>
                 )}
 
-                {/* Expandable Submission History */}
-                <div className="border-t border-border/70 pt-3 flex items-center justify-between gap-2">
+                {/* Expandable Details & Submission History */}
+                <div className="border-t border-border/70 pt-2 flex items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => toggleTimeline(app.caseId)}
                     aria-expanded={timelineOpen}
-                    className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:text-primary-dark"
+                    className="min-h-[38px] inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:text-primary-dark"
                   >
                     {timelineOpen ? (
                       <ChevronUp className="w-4 h-4 shrink-0" />
                     ) : (
                       <ChevronDown className="w-4 h-4 shrink-0" />
                     )}
-                    <span>Submission History ({app.timeline.length} steps)</span>
+                    <span>Check Status &amp; Details</span>
                   </button>
+                  <span className="font-mono text-[11px] text-ink-muted">
+                    {app.verifiedDocIds.length}/{app.attachedDocIds.length} docs
+                  </span>
                 </div>
 
                 {timelineOpen && (
-                  <div className="divide-y divide-border/70 border border-border rounded-xl overflow-hidden">
+                  <div className="space-y-2.5">
+                    <div className="grid grid-cols-2 gap-2 text-[11px] bg-surface-warm/60 border border-border rounded-lg p-2.5">
+                      <div>
+                        <span className="text-ink-muted">Case ID:</span>{' '}
+                        <strong className="font-mono text-ink">{app.caseId}</strong>
+                      </div>
+                      <div>
+                        <span className="text-ink-muted">Submitted:</span>{' '}
+                        <strong className="text-ink">{app.submittedAt}</strong>
+                      </div>
+                      <div className="col-span-2">
+                        <span className="text-ink-muted">Applicant:</span>{' '}
+                        <strong className="text-ink">{app.citizenName}</strong> ({app.district})
+                      </div>
+                    </div>
+                    <div className="divide-y divide-border/70 border border-border rounded-xl overflow-hidden">
                     {app.timeline.map((ev) => (
                       <div
                         key={ev.id}
@@ -315,6 +301,7 @@ export const ApplicationsPage: React.FC<ApplicationsPageProps> = ({
                         </div>
                       </div>
                     ))}
+                    </div>
                   </div>
                 )}
               </article>

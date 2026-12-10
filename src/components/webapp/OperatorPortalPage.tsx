@@ -259,9 +259,9 @@ export const OperatorPortalPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="divide-y divide-border max-h-[420px] lg:max-h-[620px] overflow-y-auto scroll-touch">
+            <div className="grid grid-cols-2 lg:grid-cols-1 gap-2 lg:gap-0 p-2.5 lg:p-0 lg:divide-y lg:divide-border max-h-[340px] lg:max-h-[620px] overflow-y-auto scroll-touch">
               {filteredApplications.length === 0 ? (
-                <div className="p-6 text-center text-xs text-ink-muted">
+                <div className="col-span-2 lg:col-span-1 p-6 text-center text-xs text-ink-muted">
                   <Inbox className="w-6 h-6 mx-auto mb-2 text-ink-muted" />
                   No matching applications in queue.
                 </div>
@@ -273,18 +273,18 @@ export const OperatorPortalPage: React.FC = () => {
                       key={app.caseId}
                       type="button"
                       onClick={() => setSelectedCaseId(app.caseId)}
-                      className={`w-full text-left p-4 transition-colors border-l-4 ${
+                      className={`w-full text-left p-2.5 sm:p-3.5 rounded-xl lg:rounded-none border lg:border-0 lg:border-l-4 transition-colors ${
                         isActive
-                          ? 'bg-primary-soft/55 border-l-primary'
-                          : 'bg-white border-l-transparent hover:bg-surface-warm/60'
+                          ? 'bg-primary-soft/55 border-primary lg:border-l-primary'
+                          : 'bg-surface-warm/40 lg:bg-white border-border lg:border-l-transparent hover:bg-surface-warm/60'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[11px] font-bold text-primary-dark">
-                          {app.caseId}
+                      <div className="flex items-center justify-between gap-1.5">
+                        <span className="font-display font-bold text-xs sm:text-sm text-ink truncate">
+                          {app.citizenName}
                         </span>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                          className={`px-1.5 py-0.5 rounded-full text-[9.5px] font-bold shrink-0 ${
                             app.status === 'Ready'
                               ? 'bg-verified-soft text-verified'
                               : app.status === 'In process'
@@ -296,21 +296,16 @@ export const OperatorPortalPage: React.FC = () => {
                         </span>
                       </div>
 
-                      <div className="mt-1 flex items-baseline justify-between gap-2">
-                        <span className="font-display font-bold text-sm text-ink truncate">
-                          {app.citizenName}
-                        </span>
-                        <span className="font-mono text-[11px] text-ink-muted shrink-0">
-                          {app.maskedId}
-                        </span>
+                      <div className="text-[11px] font-semibold text-primary-dark mt-1 truncate">
+                        {app.schemeName.replace(' (DEMO)', '')}
                       </div>
 
-                      <div className="text-xs font-semibold text-primary-dark mt-0.5 truncate">
-                        {app.schemeName}
+                      <div className="font-mono text-[10px] text-ink-muted mt-0.5 truncate">
+                        {app.caseId}
                       </div>
 
-                      <div className="text-[11px] text-ink-muted mt-0.5 truncate">
-                        {app.district} · {app.submittedAt}
+                      <div className="hidden lg:block text-[11px] text-ink-muted mt-0.5 truncate">
+                        {app.maskedId} · {app.district}
                       </div>
                     </button>
                   );
@@ -339,16 +334,12 @@ export const OperatorPortalPage: React.FC = () => {
                       </span>
                     </div>
                     <p className="text-xs text-ink-muted mt-1 break-words">
-                      {activeApp.district} · {activeApp.ageCategory} · Income:{' '}
+                      {activeApp.district} ·{' '}
                       {activeApp.annualIncome !== null
                         ? `${formatINR(activeApp.annualIncome)}/yr`
-                        : 'Not declared'}
+                        : 'Not declared'}{' '}
+                      · Ref: <strong className="font-mono text-ink">{activeApp.referenceId}</strong>
                     </p>
-                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-ink-muted break-all">
-                      <span>Ref: <strong className="text-ink">{activeApp.referenceId}</strong></span>
-                      <span>Consent: {activeApp.consentToken} ({activeApp.consentMethod})</span>
-                      <span>Key: {activeApp.idempotencyKey}</span>
-                    </div>
                   </div>
 
                   <div className="flex sm:flex-col items-center sm:items-end justify-between gap-1 shrink-0">
