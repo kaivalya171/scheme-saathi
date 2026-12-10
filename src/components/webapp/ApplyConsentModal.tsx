@@ -242,26 +242,26 @@ export const ApplyConsentModal: React.FC<ApplyConsentModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/60 backdrop-blur-sm p-0 sm:p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="consent-modal-title"
     >
-      <div className="relative w-full max-w-2xl rounded-sheet bg-white border border-border shadow-elevated overflow-hidden my-auto">
+      <div className="relative w-full max-w-2xl rounded-t-2xl sm:rounded-2xl bg-white border border-border shadow-elevated overflow-hidden flex flex-col max-h-[92vh] sm:my-auto">
         {/* Top Civic Header */}
-        <div className="bg-primary text-white px-5 py-4 flex items-start justify-between gap-4">
-          <div className="space-y-1">
+        <div className="shrink-0 bg-primary text-white px-4 py-3.5 sm:px-5 sm:py-4 flex items-start justify-between gap-3">
+          <div className="min-w-0 space-y-1">
             <p className="text-xs font-semibold text-cyan-100 flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5" />
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
               <span>Citizen Consent Gate · Simulated Portal</span>
             </p>
             <h2
               id="consent-modal-title"
-              className="font-display font-bold text-lg sm:text-xl leading-snug"
+              className="font-display font-bold text-base sm:text-xl leading-snug break-words"
             >
               {scheme.name}
             </h2>
-            <p className="text-xs sm:text-sm text-cyan-100">
+            <p className="text-xs sm:text-sm text-cyan-100 break-words">
               {scheme.department} · Benefit: {scheme.benefitSummary}
             </p>
           </div>
@@ -270,14 +270,15 @@ export const ApplyConsentModal: React.FC<ApplyConsentModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close consent modal"
-              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
+              className="min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
           )}
         </div>
 
-        <div className="p-5 sm:p-6 space-y-5 max-h-[80vh] overflow-y-auto bg-white">
+        {/* Scrollable Sheet Content */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 bg-white">
           {stage === 'consent' && (
             <div className="divide-y divide-border/80 space-y-5">
               {/* Verdict, Destination & Token Overview */}
@@ -289,8 +290,8 @@ export const ApplyConsentModal: React.FC<ApplyConsentModalProps> = ({
                   </span>
                 </div>
                 <ProvenanceChip provenance={scheme.provenance} />
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 text-xs">
-                  <div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs">
+                  <div className="min-w-0">
                     <span className="font-semibold uppercase tracking-wider text-ink-muted block">
                       Destination Portal
                     </span>
@@ -301,12 +302,12 @@ export const ApplyConsentModal: React.FC<ApplyConsentModalProps> = ({
                       Only masked ID and checked documents are shared.
                     </span>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <span className="font-semibold uppercase tracking-wider text-ink-muted flex items-center gap-1">
-                      <KeyRound className="w-3.5 h-3.5 text-primary" />
+                      <KeyRound className="w-3.5 h-3.5 text-primary shrink-0" />
                       <span>Consent Token Preview</span>
                     </span>
-                    <span className="font-mono font-bold text-sm text-ink mt-0.5 block">
+                    <span className="font-mono font-bold text-sm text-ink mt-0.5 block break-all">
                       {tokenPreview}
                     </span>
                     <span className="text-ink-muted">
@@ -318,38 +319,38 @@ export const ApplyConsentModal: React.FC<ApplyConsentModalProps> = ({
 
               {/* Exact Profile Fields Being Shared */}
               <div className="pt-4 space-y-2.5">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <h3 className="font-display font-bold text-sm text-ink">
                     Details Sent With This Application
                   </h3>
-                  <span className="text-xs font-mono text-verified font-semibold">
+                  <span className="text-xs font-mono text-verified font-semibold shrink-0">
                     Aadhaar Masked
                   </span>
                 </div>
-                <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2.5 text-xs bg-surface-warm/70 rounded-xl px-4 py-3 border border-border/70">
-                  <div>
+                <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2.5 text-xs bg-surface-warm/70 rounded-xl px-3.5 py-3 border border-border/70">
+                  <div className="min-w-0">
                     <dt className="text-ink-muted">Applicant</dt>
-                    <dd className="font-semibold text-ink mt-0.5">{profile.name}</dd>
+                    <dd className="font-semibold text-ink mt-0.5 break-words">{profile.name}</dd>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <dt className="text-ink-muted">Masked ID</dt>
-                    <dd className="font-mono font-semibold text-ink mt-0.5">
+                    <dd className="font-mono font-semibold text-ink mt-0.5 break-all">
                       {profile.maskedId}
                     </dd>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <dt className="text-ink-muted">Location</dt>
-                    <dd className="font-semibold text-ink mt-0.5">
+                    <dd className="font-semibold text-ink mt-0.5 break-words">
                       {profile.district}, {profile.state}
                     </dd>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <dt className="text-ink-muted">Occupation</dt>
                     <dd className="font-semibold text-ink capitalize mt-0.5">
                       {profile.occupation}
                     </dd>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <dt className="text-ink-muted">Annual Income</dt>
                     <dd className="font-semibold text-ink tabular-nums mt-0.5">
                       {profile.annualIncome !== null
@@ -357,7 +358,7 @@ export const ApplyConsentModal: React.FC<ApplyConsentModalProps> = ({
                         : 'Not set'}
                     </dd>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <dt className="text-ink-muted">Land / Household</dt>
                     <dd className="font-semibold text-ink mt-0.5">
                       {profile.landHectares !== null ? `${profile.landHectares} ha` : 'Not set'} ·{' '}
@@ -371,7 +372,7 @@ export const ApplyConsentModal: React.FC<ApplyConsentModalProps> = ({
               <div className="pt-4 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="font-display font-bold text-sm text-ink flex items-center gap-1.5">
-                    <FileCheck2 className="w-4 h-4 text-primary" />
+                    <FileCheck2 className="w-4 h-4 text-primary shrink-0" />
                     <span>Documents to Attach ({selectedDocIds.length} selected)</span>
                   </h3>
                   <span className="text-xs text-ink-muted">
@@ -394,11 +395,11 @@ export const ApplyConsentModal: React.FC<ApplyConsentModalProps> = ({
                           type="checkbox"
                           checked={checked}
                           onChange={() => toggleDoc(doc.id)}
-                          className="h-4 w-4 rounded border-border text-primary focus:ring-primary shrink-0"
+                          className="h-5 w-5 rounded border-border text-primary focus:ring-primary shrink-0"
                         />
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center justify-between gap-1.5">
-                            <span className="text-xs sm:text-sm font-semibold text-ink">
+                            <span className="text-xs sm:text-sm font-semibold text-ink break-words">
                               {doc.name[language]}
                             </span>
                             <span
@@ -413,7 +414,7 @@ export const ApplyConsentModal: React.FC<ApplyConsentModalProps> = ({
                               {doc.status}
                             </span>
                           </div>
-                          <p className="text-[11px] text-ink-muted mt-0.5">
+                          <p className="text-[11px] text-ink-muted mt-0.5 break-all">
                             {doc.source} · {doc.fileName} ({formatFileSize(doc.fileSizeBytes)})
                           </p>
                         </div>
@@ -434,10 +435,10 @@ export const ApplyConsentModal: React.FC<ApplyConsentModalProps> = ({
                 )}
               </div>
 
-              {/* 503 Recovery Option & Consent Buttons */}
-              <div className="pt-4 space-y-4">
-                <label className="flex items-center justify-between gap-3 py-1 cursor-pointer">
-                  <div>
+              {/* 503 Recovery Option & Voice/Error Notices */}
+              <div className="pt-4 space-y-3">
+                <label className="flex items-center justify-between gap-3 min-h-[44px] py-1 cursor-pointer">
+                  <div className="min-w-0">
                     <p className="text-xs font-semibold text-ink">
                       Test Portal 503 Retry Recovery
                     </p>
@@ -449,7 +450,7 @@ export const ApplyConsentModal: React.FC<ApplyConsentModalProps> = ({
                     type="checkbox"
                     checked={simulate503Retry}
                     onChange={(e) => setSimulate503Retry(e.target.checked)}
-                    className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
+                    className="h-5 w-5 rounded border-border text-primary focus:ring-primary shrink-0"
                   />
                 </label>
 
@@ -465,35 +466,6 @@ export const ApplyConsentModal: React.FC<ApplyConsentModalProps> = ({
                     {submitError}
                   </div>
                 )}
-
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-1">
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    className="min-h-[44px] px-4 py-2.5 rounded-xl border border-border bg-white text-ink font-semibold text-sm hover:bg-surface-warm transition-colors"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleVoiceConsent}
-                    disabled={voiceListening}
-                    className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border-2 border-llm bg-llm-soft text-llm font-semibold text-sm hover:bg-llm hover:text-white transition-colors disabled:opacity-60"
-                  >
-                    <Mic className={`w-4 h-4 ${voiceListening ? 'animate-pulse' : ''}`} />
-                    <span>
-                      {voiceListening ? 'Listening ("Haan, bhej do")...' : 'Approve by Voice'}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void runSubmission('tap')}
-                    className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-verified text-white font-display font-bold text-sm shadow-sm hover:bg-[#0d5832] transition-colors"
-                  >
-                    <ShieldCheck className="w-4 h-4" />
-                    <span>Approve &amp; Submit</span>
-                  </button>
-                </div>
               </div>
             </div>
           )}
@@ -501,7 +473,7 @@ export const ApplyConsentModal: React.FC<ApplyConsentModalProps> = ({
           {stage === 'submitting' && (
             <div className="space-y-4 py-2">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-primary-soft text-primary flex items-center justify-center">
+                <div className="w-10 h-10 rounded-full bg-primary-soft text-primary flex items-center justify-center shrink-0">
                   <Loader2 className="w-5 h-5 animate-spin" />
                 </div>
                 <div>
@@ -557,7 +529,7 @@ export const ApplyConsentModal: React.FC<ApplyConsentModalProps> = ({
           )}
 
           {stage === 'done' && submittedApp && (
-            <div className="space-y-5 py-1">
+            <div className="space-y-4 py-1">
               <div className="flex items-start gap-3">
                 <div className="w-10 h-10 rounded-full bg-verified-soft text-verified flex items-center justify-center shrink-0">
                   <CheckCircle2 className="w-6 h-6" />
@@ -576,54 +548,92 @@ export const ApplyConsentModal: React.FC<ApplyConsentModalProps> = ({
               </div>
 
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-xs border-y border-border py-3.5">
-                <div>
+                <div className="min-w-0">
                   <dt className="text-ink-muted">Reference ID (Synthetic)</dt>
-                  <dd className="font-mono font-bold text-sm text-primary-dark mt-0.5">
+                  <dd className="font-mono font-bold text-sm text-primary-dark mt-0.5 break-all">
                     {submittedApp.referenceId}
                   </dd>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <dt className="text-ink-muted">Case ID</dt>
-                  <dd className="font-mono font-bold text-sm text-ink mt-0.5">
+                  <dd className="font-mono font-bold text-sm text-ink mt-0.5 break-all">
                     {submittedApp.caseId}
                   </dd>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <dt className="text-ink-muted">Signed Consent Token</dt>
-                  <dd className="font-mono font-semibold text-ink mt-0.5">
+                  <dd className="font-mono font-semibold text-ink mt-0.5 break-all">
                     {submittedApp.consentToken} ({submittedApp.consentMethod.toUpperCase()})
                   </dd>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <dt className="text-ink-muted">Idempotency Key</dt>
-                  <dd className="font-mono font-semibold text-ink mt-0.5">
+                  <dd className="font-mono font-semibold text-ink mt-0.5 break-all">
                     {submittedApp.idempotencyKey}
                   </dd>
                 </div>
               </dl>
-
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="min-h-[44px] px-4 py-2.5 rounded-xl border border-border bg-white text-ink font-semibold text-sm hover:bg-surface-warm transition-colors"
-                >
-                  Stay on Find Schemes
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onSubmitted?.(submittedApp);
-                    onClose();
-                  }}
-                  className="min-h-[44px] px-5 py-2.5 rounded-xl bg-primary text-white font-display font-bold text-sm hover:bg-primary-dark transition-colors"
-                >
-                  View in My Applications
-                </button>
-              </div>
             </div>
           )}
         </div>
+
+        {/* Sticky Bottom Approval Footer */}
+        {stage === 'consent' && (
+          <div className="shrink-0 border-t border-border bg-white/95 backdrop-blur px-4 py-3 sm:px-6 sm:py-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:pb-4">
+            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl border border-border bg-white text-ink font-semibold text-sm hover:bg-surface-warm transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleVoiceConsent}
+                disabled={voiceListening}
+                className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border-2 border-llm bg-llm-soft text-llm font-semibold text-sm hover:bg-llm hover:text-white transition-colors disabled:opacity-60"
+              >
+                <Mic className={`w-4 h-4 ${voiceListening ? 'animate-pulse' : ''}`} />
+                <span>
+                  {voiceListening ? 'Listening ("Haan, bhej do")...' : 'Approve by Voice'}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => void runSubmission('tap')}
+                className="w-full sm:w-auto min-h-[48px] sm:min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-verified text-white font-display font-bold text-sm shadow-sm hover:bg-[#0d5832] transition-colors"
+              >
+                <ShieldCheck className="w-4 h-4" />
+                <span>Approve &amp; Submit</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {stage === 'done' && submittedApp && (
+          <div className="shrink-0 border-t border-border bg-white/95 backdrop-blur px-4 py-3 sm:px-6 sm:py-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:pb-4">
+            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl border border-border bg-white text-ink font-semibold text-sm hover:bg-surface-warm transition-colors"
+              >
+                Stay on Find Schemes
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onSubmitted?.(submittedApp);
+                  onClose();
+                }}
+                className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl bg-primary text-white font-display font-bold text-sm hover:bg-primary-dark transition-colors"
+              >
+                View in My Applications
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

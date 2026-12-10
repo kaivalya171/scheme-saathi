@@ -10,6 +10,9 @@ const BASE_URL = `http://127.0.0.1:${PORT}`;
 const SCREENSHOT_PATH =
   process.env.WEBSITE_SHOT_PATH ||
   '/Users/kaivalya/.gemini/antigravity/brain/0a2b00c6-4f2a-4ad5-b924-b3b3181b700a/website_home.png';
+const MOBILE_SCREENSHOT_PATH =
+  process.env.WEBSITE_MOBILE_SHOT_PATH ||
+  '/Users/kaivalya/.gemini/antigravity/brain/0a2b00c6-4f2a-4ad5-b924-b3b3181b700a/website_mobile.png';
 
 function assert(condition, message) {
   if (!condition) {
@@ -281,13 +284,121 @@ async function main() {
       assert(galleryText.trim().length > 100, '/gallery rendered unexpectedly empty content');
       console.log('Verified /gallery loads cleanly.');
 
-      // 9. Confirm zero console/page errors and zero HTTP >=400 responses
+      await context.close();
+
+      // 9. Mobile 390x844 responsive verification
+      const mobileContext = await browser.newContext({
+        viewport: { width: 390, height: 844 },
+        deviceScaleFactor: 2,
+      });
+      const mPage = await mobileContext.newPage();
+
+      mPage.on('console', (msg) => {
+        if (msg.type() === 'error') {
+          const loc = msg.location()?.url ? ` [${msg.location().url}]` : '';
+          consoleErrors.push(`[mobile] ${msg.text()}${loc}`);
+        }
+      });
+      mPage.on('pageerror', (err) => {
+        pageErrors.push(`[mobile] ${err.message || String(err)}`);
+      });
+      mPage.on('response', (res) => {
+        if (res.status() >= 400) {
+          failedRequests.push(`[mobile] ${res.status()} ${res.url()}`);
+        }
+      });
+
+      await mPage.goto(`${BASE_URL}/`, { waitUntil: 'networkidle' });
+      await mPage.evaluate(() => {
+        localStorage.clear();
+      });
+      await mPage.reload({ waitUntil: 'networkidle' });
+      await mPage.evaluate(async () => {
+        await document.fonts.ready;
+      });
+      await mPage.waitForTimeout(250);
+
+      // Save mobile screenshot of home page
+      await mPage.screenshot({ path: MOBILE_SCREENSHOT_PATH, fullPage: false });
+      console.log(`Saved mobile screenshot to ${MOBILE_SCREENSHOT_PATH}`);
+
+      // Verify sticky mobile bottom navigation bar is visible and desktop nav is hidden
+      const mobileNav = mPage.locator('nav[aria-label="Mobile Bottom Navigation"]');
+      assert(await mobileNav.isVisible(), 'Sticky Mobile Bottom Navigation bar is not visible at 390x844');
+      assert(
+        !(await mPage.locator('header nav[aria-label="Primary Navigation"]').isVisible()),
+        'Desktop Primary Navigation should be hidden at 390x844'
+      );
+
+      const mobileTabs = ['Schemes', 'Docs', 'Status', 'Rules', 'Desk'];
+      for (const tabName of mobileTabs) {
+        const btn = mobileNav.getByRole('button', { name: new RegExp(tabName) });
+        assert(await btn.isVisible(), `Mobile bottom nav missing tab: ${tabName}`);
+        await btn.click();
+        await mPage.waitForTimeout(150);
+
+        const overflow = await mPage.evaluate(() => ({
+          scrollWidth: document.documentElement.scrollWidth,
+          innerWidth: window.innerWidth,
+        }));
+        assert(
+          overflow.scrollWidth <= overflow.innerWidth,
+          `Horizontal overflow on mobile tab "${tabName}": scrollWidth=${overflow.scrollWidth} > innerWidth=${overflow.innerWidth}`
+        );
+        await assertNoEmDash(mPage, `mobile ${tabName}`);
+      }
+      console.log('Verified sticky mobile bottom nav + zero horizontal overflow across all 5 tabs at 390x844.');
+
+      // Return to Schemes tab & verify Alerts popover fits cleanly inside 390px viewport
+      await mobileNav.getByRole('button', { name: /Schemes/i }).click();
+      const mBell = mPage.locator('header button[aria-label="Notifications"]');
+      await mBell.click();
+      const mNotifDialog = mPage.locator('[role="dialog"][aria-label="Citizen Alerts and Reminders"]');
+      await mNotifDialog.waitFor({ state: 'visible' });
+      const box = await mNotifDialog.boundingBox();
+      assert(box !== null, 'Mobile Alerts popover boundingBox is null');
+      assert(
+        box.x >= 0 && box.x + box.width <= 390,
+        `Mobile Alerts popover clipped outside 390px viewport: x=${box.x}, width=${box.width}`
+      );
+      await mBell.click();
+      await mNotifDialog.waitFor({ state: 'hidden' });
+      console.log(`Verified mobile Alerts popover fits cleanly within 390px (x=${Math.round(box.x)}, w=${Math.round(box.width)}).`);
+
+      // Verify Apply Consent bottom sheet opens and submits cleanly on 390x844
+      const mIncome = mPage.locator('#profile-income');
+      await mIncome.fill('85000');
+      await mPage.waitForFunction(() => {
+        const el = document.querySelector('article[data-scheme-id="kisan-support"]');
+        return el?.getAttribute('data-outcome') === 'ELIGIBLE';
+      });
+      const mKisanCard = mPage.locator('article[data-scheme-id="kisan-support"]');
+      await mKisanCard.getByRole('button', { name: /Proceed to Apply/i }).click();
+
+      const mDialog = mPage.getByRole('dialog');
+      await mDialog.waitFor({ state: 'visible' });
+      const dialogBox = await mDialog.boundingBox();
+      assert(
+        dialogBox !== null && dialogBox.x >= 0 && dialogBox.x + dialogBox.width <= 390,
+        `Mobile consent sheet exceeded 390px width: ${JSON.stringify(dialogBox)}`
+      );
+      await mDialog.getByRole('button', { name: /Approve & Submit/i }).click();
+      const mViewAppsBtn = mDialog.getByRole('button', { name: /View in My Applications/i });
+      await mViewAppsBtn.waitFor({ state: 'visible', timeout: 10000 });
+      const mReceiptText = await mDialog.innerText();
+      const mCaseMatch = mReceiptText.match(/SYN-CASE-\d{4}-\d+/);
+      assert(Boolean(mCaseMatch), `Expected mobile case ID in receipt: ${mReceiptText}`);
+      await mViewAppsBtn.click();
+      await mPage.locator(`article[data-case-id="${mCaseMatch[0]}"]`).waitFor({ state: 'visible' });
+      console.log(`Verified mobile Apply Consent bottom sheet submission (${mCaseMatch[0]}) on 390x844.`);
+
+      await mobileContext.close();
+
+      // 10. Confirm zero console/page errors and zero HTTP >=400 responses
       assert(failedRequests.length === 0, `HTTP >=400 responses: ${failedRequests.join(' | ')}`);
       assert(consoleErrors.length === 0, `Console errors observed: ${consoleErrors.join(' | ')}`);
       assert(pageErrors.length === 0, `Page errors observed: ${pageErrors.join(' | ')}`);
-      console.log('PASS: Zero console errors, zero page errors, zero HTTP 404s, zero em dashes.');
-
-      await context.close();
+      console.log('PASS: Zero console errors, zero page errors, zero HTTP 404s, zero em dashes (desktop + 390x844 mobile).');
     } finally {
       await browser.close();
     }

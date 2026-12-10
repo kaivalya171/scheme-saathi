@@ -146,15 +146,15 @@ export const DocumentsLockerPage: React.FC = () => {
   const attentionCount = documents.length - verifiedCount;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6 min-w-0">
       {/* Header & Real Upload Controls */}
-      <section className="rounded-sheet bg-white border border-border p-5 sm:p-6 shadow-card space-y-5">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-1">
+      <section className="rounded-sheet bg-white border border-border p-4 sm:p-6 shadow-card space-y-5 min-w-0">
+        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+          <div className="space-y-1 min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wider text-primary">
               Documents Locker · 2 MB Portal File Limit
             </p>
-            <h1 className="font-display font-bold text-2xl sm:text-3xl text-ink">
+            <h1 className="font-display font-bold text-xl sm:text-3xl text-ink leading-snug">
               Upload Proof, Fix Expiry &amp; Verify Certificates
             </h1>
             <p className="text-sm text-ink-muted max-w-3xl">
@@ -162,7 +162,7 @@ export const DocumentsLockerPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 shrink-0">
             <span className="text-xs sm:text-sm font-medium text-ink">
               <strong className="text-verified">{verifiedCount} Ready</strong> ·{' '}
               <strong className="text-saffron-dark">{attentionCount} Need Action</strong>
@@ -172,13 +172,13 @@ export const DocumentsLockerPage: React.FC = () => {
               type="button"
               onClick={() => setDigilockerOutage(!digilockerOutage)}
               aria-pressed={digilockerOutage}
-              className={`min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-colors ${
+              className={`w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-colors ${
                 digilockerOutage
                   ? 'bg-conflict text-white border-conflict shadow-sm'
                   : 'bg-surface-warm text-ink border-border hover:border-conflict/50'
               }`}
             >
-              <WifiOff className="w-4 h-4" />
+              <WifiOff className="w-4 h-4 shrink-0" />
               <span>
                 {digilockerOutage
                   ? 'DigiLocker 503 Outage: ON'
@@ -190,14 +190,14 @@ export const DocumentsLockerPage: React.FC = () => {
 
         {/* Upload Proof Bar */}
         <div className="border-t border-border pt-4 grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
-          <div className="lg:col-span-4">
+          <div className="lg:col-span-4 min-w-0">
             <label className="block text-xs font-semibold text-ink-muted mb-1">
               Where to Save File
             </label>
             <select
               value={targetSlotId}
               onChange={(e) => setTargetSlotId(e.target.value)}
-              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-border bg-surface-warm/60 text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-primary focus:bg-white"
+              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-border bg-surface-warm/60 text-base sm:text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-primary focus:bg-white"
             >
               <option value="__new__">+ Add as New Document</option>
               {documents.map((d) => (
@@ -209,7 +209,7 @@ export const DocumentsLockerPage: React.FC = () => {
           </div>
 
           {targetSlotId === '__new__' && (
-            <div className="lg:col-span-3">
+            <div className="lg:col-span-3 min-w-0">
               <label className="block text-xs font-semibold text-ink-muted mb-1">
                 Document Name (Optional)
               </label>
@@ -218,7 +218,7 @@ export const DocumentsLockerPage: React.FC = () => {
                 placeholder="e.g. Jamabandi Land Copy"
                 value={newDocTitle}
                 onChange={(e) => setNewDocTitle(e.target.value)}
-                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-border bg-surface-warm/60 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary focus:bg-white"
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-border bg-surface-warm/60 text-base sm:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary focus:bg-white"
               />
             </div>
           )}
@@ -226,10 +226,10 @@ export const DocumentsLockerPage: React.FC = () => {
           <div
             className={`${
               targetSlotId === '__new__' ? 'lg:col-span-5' : 'lg:col-span-8'
-            } flex flex-wrap items-center gap-2.5`}
+            } flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5`}
           >
-            <label className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-display font-bold text-sm cursor-pointer transition-colors shadow-sm">
-              <Upload className="w-4 h-4" />
+            <label className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-display font-bold text-sm cursor-pointer transition-colors shadow-sm">
+              <Upload className="w-4 h-4 shrink-0" />
               <span>Upload Proof (PDF / Image)</span>
               <input
                 type="file"
@@ -242,9 +242,9 @@ export const DocumentsLockerPage: React.FC = () => {
             <button
               type="button"
               onClick={handleSimulateOversizedPdf}
-              className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-saffron/50 bg-saffron-soft text-saffron-dark font-semibold text-xs sm:text-sm hover:bg-amber-100 transition-colors"
+              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-saffron/50 bg-saffron-soft text-saffron-dark font-semibold text-xs sm:text-sm hover:bg-amber-100 transition-colors"
             >
-              <AlertTriangle className="w-4 h-4" />
+              <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>Test &gt;2 MB Oversized PDF</span>
             </button>
           </div>
@@ -252,18 +252,18 @@ export const DocumentsLockerPage: React.FC = () => {
 
         {gatewayNotice && (
           <div
-            className={`border-l-4 px-4 py-2.5 flex items-center gap-2.5 text-xs sm:text-sm font-medium rounded-r-xl ${
+            className={`border-l-4 px-4 py-2.5 flex items-start sm:items-center gap-2.5 text-xs sm:text-sm font-medium rounded-r-xl ${
               gatewayNotice.type === 'error'
                 ? 'border-conflict bg-conflict-soft text-conflict'
                 : 'border-verified bg-verified-soft text-verified'
             }`}
           >
             {gatewayNotice.type === 'error' ? (
-              <ShieldAlert className="w-4 h-4 shrink-0" />
+              <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 sm:mt-0" />
             ) : (
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 sm:mt-0" />
             )}
-            <span>{gatewayNotice.text}</span>
+            <span className="break-words">{gatewayNotice.text}</span>
           </div>
         )}
       </section>
@@ -287,52 +287,52 @@ export const DocumentsLockerPage: React.FC = () => {
             <article
               key={doc.id}
               data-doc-id={doc.id}
-              className={`rounded-card bg-white border border-border ${leftAccent} p-5 shadow-card flex flex-col justify-between gap-4`}
+              className={`rounded-card bg-white border border-border ${leftAccent} p-4 sm:p-5 shadow-card flex flex-col justify-between gap-4 min-w-0`}
             >
-              <div className="divide-y divide-border/70 space-y-3">
+              <div className="divide-y divide-border/70 space-y-3 min-w-0">
                 {/* Title + Status */}
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="flex items-start gap-2.5">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-1.5 sm:gap-2">
+                  <div className="flex items-start gap-2.5 min-w-0">
                     <FileText className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-                    <div>
-                      <h2 className="font-display font-bold text-base sm:text-lg text-ink leading-snug">
+                    <div className="min-w-0">
+                      <h2 className="font-display font-bold text-base sm:text-lg text-ink leading-snug break-words">
                         {doc.name[language]}
                       </h2>
-                      <p className="text-xs text-ink-muted mt-0.5">
+                      <p className="text-xs text-ink-muted mt-0.5 break-words">
                         Source: <strong className="text-ink">{doc.source}</strong>
                       </p>
                     </div>
                   </div>
-                  <span className={`text-xs font-mono font-bold uppercase ${statusMeta.textClass}`}>
+                  <span className={`text-xs font-mono font-bold uppercase shrink-0 ${statusMeta.textClass}`}>
                     {statusMeta.label}
                   </span>
                 </div>
 
                 {/* Real Filename, Byte Size & Alert */}
-                <div className="pt-3 text-xs space-y-1.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="pt-3 text-xs space-y-1.5 min-w-0">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2">
                     <span className="font-mono font-semibold text-ink break-all">
                       {doc.fileName}
                     </span>
-                    <span className="font-mono font-semibold text-primary-dark tabular-nums">
+                    <span className="font-mono font-semibold text-primary-dark tabular-nums shrink-0">
                       {formatBytes(doc.fileSizeBytes)}
                     </span>
                   </div>
                   {doc.compressedFromBytes && (
-                    <p className="text-[11px] text-verified font-medium">
+                    <p className="text-[11px] text-verified font-medium break-words">
                       Compressed from {formatBytes(doc.compressedFromBytes)} to{' '}
                       {formatBytes(doc.fileSizeBytes)}
                     </p>
                   )}
                   {(doc.issuedDate || doc.expiryDate) && (
-                    <p className="text-[11px] text-ink-muted">
+                    <p className="text-[11px] text-ink-muted break-words">
                       {doc.issuedDate ? `Issued: ${doc.issuedDate}` : ''}
                       {doc.expiryDate ? ` · Expiry: ${doc.expiryDate}` : ''}
                     </p>
                   )}
                   {doc.alertTitle && (
                     <div
-                      className={`pt-1 text-xs ${
+                      className={`pt-1 text-xs break-words ${
                         isOversized || doc.status === 'mismatch'
                           ? 'text-conflict'
                           : doc.status === 'compressed'
@@ -347,8 +347,8 @@ export const DocumentsLockerPage: React.FC = () => {
                 </div>
 
                 {/* OCR Readback & Inline Name Correction */}
-                <div className="pt-3 space-y-2">
-                  <div className="flex items-center justify-between gap-2 text-xs">
+                <div className="pt-3 space-y-2 min-w-0">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="font-semibold text-ink-muted">
                       Text Read From Document ({Math.round(doc.ocrConfidence * 100)}% match)
                     </span>
@@ -356,9 +356,9 @@ export const DocumentsLockerPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => startOcrEdit(doc)}
-                        className="min-h-[36px] inline-flex items-center gap-1 text-xs font-bold text-primary hover:text-primary-dark"
+                        className="min-h-[44px] inline-flex items-center gap-1 text-xs font-bold text-primary hover:text-primary-dark"
                       >
-                        <Edit3 className="w-3.5 h-3.5" />
+                        <Edit3 className="w-3.5 h-3.5 shrink-0" />
                         <span>Correct OCR Text</span>
                       </button>
                     )}
@@ -371,42 +371,42 @@ export const DocumentsLockerPage: React.FC = () => {
                         aria-label={`Edit OCR text for ${doc.name.en}`}
                         value={ocrDraft}
                         onChange={(e) => setOcrDraft(e.target.value)}
-                        className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-primary/50 bg-white text-xs sm:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary"
+                        className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-primary/50 bg-white text-base sm:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary"
                       />
-                      <div className="flex items-center justify-end gap-2">
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2">
                         <button
                           type="button"
                           onClick={() => setEditingOcrId(null)}
-                          className="min-h-[40px] px-3.5 py-1.5 rounded-lg border border-border bg-white text-xs font-semibold text-ink"
+                          className="w-full sm:w-auto min-h-[44px] px-3.5 py-2 rounded-lg border border-border bg-white text-xs font-semibold text-ink"
                         >
                           Cancel
                         </button>
                         <button
                           type="button"
                           onClick={() => saveOcrEdit(doc.id)}
-                          className="min-h-[40px] px-4 py-1.5 rounded-lg bg-primary text-white text-xs font-bold hover:bg-primary-dark"
+                          className="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-lg bg-primary text-white text-xs font-bold hover:bg-primary-dark"
                         >
                           Save Correction
                         </button>
                       </div>
                     </div>
                   ) : (
-                    <p className="text-xs font-mono text-ink bg-surface-warm/70 rounded-lg px-3 py-2 border border-border/60">
+                    <p className="text-xs font-mono text-ink bg-surface-warm/70 rounded-lg px-3 py-2 border border-border/60 break-words">
                       {doc.ocrExtractedText}
                     </p>
                   )}
                 </div>
               </div>
 
-              {/* Action Buttons Row (44px+ Tap Targets) */}
-              <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-border/70">
+              {/* Action Buttons Row (Mobile Stacked Full-Width 44px+ Tap Targets) */}
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 pt-3 border-t border-border/70">
                 {isOversized && (
                   <button
                     type="button"
                     onClick={() => compressDocument(doc.id)}
-                    className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-conflict text-white text-xs font-bold hover:opacity-90 shadow-sm"
+                    className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-conflict text-white text-xs sm:text-sm font-bold hover:opacity-90 shadow-sm"
                   >
-                    <Minimize2 className="w-4 h-4" />
+                    <Minimize2 className="w-4 h-4 shrink-0" />
                     <span>Optimize / Compress PDF</span>
                   </button>
                 )}
@@ -415,9 +415,9 @@ export const DocumentsLockerPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => renewExpiredDocument(doc.id)}
-                    className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-saffron hover:bg-saffron-dark text-white text-xs font-bold shadow-sm transition-colors"
+                    className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-saffron hover:bg-saffron-dark text-white text-xs sm:text-sm font-bold shadow-sm transition-colors"
                   >
-                    <RefreshCw className="w-4 h-4" />
+                    <RefreshCw className="w-4 h-4 shrink-0" />
                     <span>Renew at e-Mitra (Simulated)</span>
                   </button>
                 )}
@@ -426,16 +426,16 @@ export const DocumentsLockerPage: React.FC = () => {
                   type="button"
                   disabled={isFetching}
                   onClick={() => handleDigiLockerFetch(doc)}
-                  className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-primary/40 bg-primary-soft/55 text-primary-dark text-xs font-bold hover:bg-primary-soft transition-colors disabled:opacity-60"
+                  className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-primary/40 bg-primary-soft/55 text-primary-dark text-xs sm:text-sm font-bold hover:bg-primary-soft transition-colors disabled:opacity-60"
                 >
-                  <CloudDownload className={`w-4 h-4 ${isFetching ? 'animate-bounce' : ''}`} />
+                  <CloudDownload className={`w-4 h-4 shrink-0 ${isFetching ? 'animate-bounce' : ''}`} />
                   <span>
                     {isFetching ? 'Fetching DigiLocker...' : 'Fetch via DigiLocker (Simulated)'}
                   </span>
                 </button>
 
-                <label className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-surface-warm text-ink text-xs font-bold hover:bg-white cursor-pointer transition-colors">
-                  <Upload className="w-4 h-4" />
+                <label className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-surface-warm text-ink text-xs sm:text-sm font-bold hover:bg-white cursor-pointer transition-colors">
+                  <Upload className="w-4 h-4 shrink-0" />
                   <span>Upload Proof</span>
                   <input
                     type="file"
