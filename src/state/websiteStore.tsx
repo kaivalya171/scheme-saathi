@@ -346,6 +346,7 @@ function buildInitialApplications(): SubmittedApplication[] {
           badge: 'VERIFIED',
         },
       ],
+    },
     {
       caseId: 'CASE-2026-0418',
       referenceId: 'REF-2026-6104',
